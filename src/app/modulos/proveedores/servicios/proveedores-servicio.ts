@@ -2,7 +2,9 @@ import { Injectable, computed, effect, inject, signal } from '@angular/core';
 import {
   Observable,
   catchError,
+  concat,
   concatMap,
+  defaultIfEmpty,
   forkJoin,
   from,
   map,
@@ -319,64 +321,73 @@ export class ProveedoresServicio {
     const bajas = anteriores.filter(
       (linea) => !materiales.some((nueva) => nueva.materialId === linea.materialId),
     );
-    return from(bajas)
-      .pipe(
-        concatMap((linea) =>
-          this.api.delete(`/proveedores/${proveedorId}/materiales/${linea.id}`),
-        ),
-      )
-      .pipe(
-        concatMap(() =>
-          from(materiales).pipe(
-            concatMap((linea) => {
-              const cuerpo = {
-                material_id: linea.materialId,
-                precio_compra: Number(linea.precioCompra),
-                minimo_compra: Number(linea.minimoCompra),
-                plazo_dias: Number(linea.plazoDias),
-                es_principal: linea.esPrincipal,
-                vigencia_hasta: linea.vigenciaHasta,
-                activo: linea.activo,
-              };
-              const previa = porMaterial.get(linea.materialId);
-              if (previa) {
-                return this.api.patch(
-                  `/proveedores/${proveedorId}/materiales/${previa.id}`,
-                  cuerpo,
+    // `bajas` suele estar vacío: al agregar líneas no hay nada que desactivar.
+    // `from([])` completa SIN emitir, por lo que el concatMap que contiene los
+    // POST/PATCH nunca se ejecutaba y «Guardar catálogo» no enviaba nada a Flask
+    // (sin petición, sin toast y sin recarga). `concat(of(undefined))` fuerza una
+    // emisión para que las altas y cambios siempre se procesen.
+    const bajas$ = from(bajas).pipe(
+      concatMap((linea) =>
+        this.api
+          .delete(`/proveedores/${proveedorId}/materiales/${linea.id}`)
+          .pipe(map(() => undefined)),
+      ),
+    );
+
+    return concat(bajas$, of(undefined)).pipe(
+      concatMap(() =>
+        from(materiales).pipe(
+          concatMap((linea) => {
+            const cuerpo = {
+              material_id: linea.materialId,
+              precio_compra: Number(linea.precioCompra),
+              minimo_compra: Number(linea.minimoCompra),
+              plazo_dias: Number(linea.plazoDias),
+              es_principal: linea.esPrincipal,
+              vigencia_hasta: linea.vigenciaHasta,
+              activo: linea.activo,
+            };
+            const previa = porMaterial.get(linea.materialId);
+            if (previa) {
+              return this.api
+                .patch(`/proveedores/${proveedorId}/materiales/${previa.id}`, cuerpo)
+                .pipe(map(() => undefined));
+            }
+            // Si la caché local quedó desactualizada, Flask rechaza el POST con
+            // DUPLICADO. Se recupera leyendo el id real y reactivando la fila.
+            return this.api.post(`/proveedores/${proveedorId}/materiales`, cuerpo).pipe(
+              map(() => undefined),
+              catchError((error: unknown) => {
+                if (codigoError(error) !== 'MATERIAL_PROVEEDOR_DUPLICADO') {
+                  return throwError(() => error);
+                }
+                return listarTodo<MaterialProveedorApi>(
+                  this.api,
+                  `/proveedores/${proveedorId}/materiales`,
+                ).pipe(
+                  concatMap((filas) => {
+                    const existente = filas.find(
+                      (fila) => fila.material_id === linea.materialId,
+                    );
+                    if (!existente) {
+                      return throwError(() => error);
+                    }
+                    return this.api
+                      .patch(`/proveedores/${proveedorId}/materiales/${existente.id}`, cuerpo)
+                      .pipe(map(() => undefined));
+                  }),
                 );
-              }
-              // Si la caché local quedó desactualizada, Flask rechaza el POST con
-              // DUPLICADO. Se recupera leyendo el id real y reactivando la fila.
-              return this.api.post(`/proveedores/${proveedorId}/materiales`, cuerpo).pipe(
-                catchError((error: unknown) => {
-                  if (codigoError(error) !== 'MATERIAL_PROVEEDOR_DUPLICADO') {
-                    return throwError(() => error);
-                  }
-                  return listarTodo<MaterialProveedorApi>(
-                    this.api,
-                    `/proveedores/${proveedorId}/materiales`,
-                  ).pipe(
-                    concatMap((filas) => {
-                      const existente = filas.find(
-                        (fila) => fila.material_id === linea.materialId,
-                      );
-                      if (!existente) {
-                        return throwError(() => error);
-                      }
-                      return this.api.patch(
-                        `/proveedores/${proveedorId}/materiales/${existente.id}`,
-                        cuerpo,
-                      );
-                    }),
-                  );
-                }),
-              );
-            }),
-          ),
+              }),
+            );
+          }),
+          // Cubre el caso de un formulario sin líneas: aun así se recarga y se
+          // notifica el resultado en lugar de terminar en silencio.
+          defaultIfEmpty(undefined),
         ),
-        concatMap(() => this.recargar()),
-        map(() => undefined),
-      );
+      ),
+      concatMap(() => this.recargar()),
+      map(() => undefined),
+    );
   }
 
   private adaptarMaterial(fila: MaterialProveedorApi): MaterialProveedor {
