@@ -91,6 +91,9 @@ export class CatalogoProveedor {
   protected readonly errorCarga = this.servicio.errorCarga;
   protected readonly errorDetalle = this.servicio.errorDetalle;
   protected readonly catalogoDisponible = computed(() => this.materialesReferencia().length > 0);
+  /** El catálogo M15 se carga en segundo plano: error y carga no son «catálogo vacío». */
+  protected readonly catalogoCargando = this.inventario.cargando;
+  protected readonly catalogoError = this.inventario.errorCarga;
 
   protected readonly formulario = this.fb.nonNullable.group({
     lineas: this.fb.array<LineaGrupo>([]),

@@ -42,19 +42,43 @@
       </div>
     }
 
-    @if (!catalogoDisponible()) {
-      <div class="alerta" role="status">
+    @if (catalogoError()) {
+      <div class="alerta" role="alert">
         <span class="alerta__punto" aria-hidden="true"></span>
         <div>
+<<<<<<< HEAD
           <strong>Catálogo de materiales no disponible</strong>
           <p>
             Inventario de materia prima no devolvió materiales activos. No se pueden evaluar
             coberturas ni agregar líneas
             hasta que Flask responda; vuelve a intentar después.
           </p>
+=======
+          <strong>No fue posible consultar el catálogo de M15</strong>
+          <p>{{ catalogoError() }}</p>
+>>>>>>> ef505d40bd9b06f614b5c271dffdb381e8ccf20b
           <button type="button" class="boton boton--secundario" (click)="reintentar()">
             Reintentar
           </button>
+        </div>
+      </div>
+    } @else if (catalogoCargando() && !catalogoDisponible()) {
+      <div class="alerta" role="status">
+        <span class="alerta__punto" aria-hidden="true"></span>
+        <div><strong>Cargando materiales de M15…</strong></div>
+      </div>
+    } @else if (!catalogoDisponible()) {
+      <div class="alerta" role="status">
+        <span class="alerta__punto" aria-hidden="true"></span>
+        <div>
+          <strong>Sin materiales activos en M15</strong>
+          <p>
+            M13 solo asocia materiales que ya existen en M15. Da de alta el material primero y
+            vuelve aquí para asignarlo al proveedor.
+          </p>
+          <a routerLink="/inventario-mp/catalogo/nuevo" class="boton boton--secundario">
+            Crear material en M15
+          </a>
         </div>
       </div>
     }
@@ -216,7 +240,12 @@
         </button>
         <div class="pie-acciones">
           <a routerLink="/proveedores" class="boton boton--enlace">Cancelar</a>
-          <button type="submit" class="boton boton--primario" [disabled]="guardando() || !catalogoDisponible()">
+          <button
+            type="submit"
+            class="boton boton--primario"
+            [disabled]="guardando() || !catalogoDisponible()"
+            [attr.title]="!catalogoDisponible() ? 'No hay materiales activos de M15 para asignar' : null"
+          >
             {{ guardando() ? 'Guardando…' : 'Guardar catálogo' }}
           </button>
         </div>
