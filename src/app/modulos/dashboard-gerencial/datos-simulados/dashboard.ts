@@ -123,7 +123,7 @@ export const ALERTAS_DEMO: AlertaDashboard[] = [
     titulo: 'Algodón peinado por debajo del mínimo',
     detalle: 'Quedan 0 unidades base; la orden OP-0112 requiere 40 kg. Datos de demostración.',
     severidad: 'CRITICA',
-    origen: 'M15 · Inventario de materia prima (pendiente)',
+    origen: 'Inventario de materia prima (pendiente)',
     ruta: ['/dashboard', 'abastecimiento'],
   },
   {
@@ -132,7 +132,7 @@ export const ALERTAS_DEMO: AlertaDashboard[] = [
     titulo: 'Orden de producción en semáforo rojo',
     detalle: 'La orden OP-0112 lleva 14 h en etapa de producción. Datos de demostración.',
     severidad: 'CRITICA',
-    origen: 'M16 · Producción (pendiente)',
+    origen: 'Producción (pendiente)',
     ruta: ['/dashboard', 'produccion-merma'],
   },
 ];

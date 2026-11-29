@@ -57,6 +57,26 @@
   border: 1px solid #e7d7e8;
 }
 
+fieldset.tarjeta.seccion {
+  min-width: 0;
+  padding: 1.15rem 1.1rem 1.35rem;
+}
+
+fieldset.tarjeta.seccion > .seccion__titulo {
+  margin-bottom: 1.15rem;
+  padding-bottom: 0.75rem;
+  font-size: 1.1rem;
+}
+
+fieldset.tarjeta.seccion .campo,
+fieldset.tarjeta.seccion .campo__entrada {
+  min-width: 0;
+}
+
+fieldset.tarjeta.seccion .campo {
+  gap: 0.5rem;
+}
+
 .seccion__titulo {
   width: 100%;
   margin-bottom: 1rem;
@@ -71,6 +91,10 @@
 .rejilla {
   display: grid;
   gap: 0.9rem;
+}
+
+fieldset.tarjeta.seccion > .rejilla {
+  gap: 1.1rem;
 }
 
 .campo__entrada--bloqueado {
@@ -408,9 +432,32 @@
   margin: 0.85rem 0.3rem 0;
 }
 
+@media (max-width: 767px) {
+  fieldset.tarjeta.seccion {
+    padding: 1rem 0.95rem 1.2rem;
+  }
+
+  fieldset.tarjeta.seccion > .seccion__titulo {
+    margin-bottom: 1rem;
+    font-size: 1rem;
+  }
+
+  fieldset.tarjeta.seccion > .rejilla {
+    gap: 0.95rem;
+  }
+}
+
 @media (min-width: 768px) {
   .seccion {
     padding: 1.5rem;
+  }
+
+  fieldset.tarjeta.seccion {
+    padding: 1.5rem 1.6rem 1.65rem;
+  }
+
+  fieldset.tarjeta.seccion > .rejilla {
+    gap: 1.25rem;
   }
 
   .rejilla {

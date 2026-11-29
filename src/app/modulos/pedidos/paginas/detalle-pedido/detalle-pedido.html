@@ -36,8 +36,8 @@
 
     @if (pedido.estado === 'RECIBIDO' && pedido.estadoPago === 'PENDIENTE') {
       <div class="aviso" role="status">
-        <strong>Pago pendiente.</strong> El pedido permanece en RECIBIDO hasta que M08 valide el
-        pago. Pasadas 2 horas se genera la alerta PAGO_PENDIENTE en M21.
+        <strong>Pago pendiente.</strong> El pedido permanece en RECIBIDO hasta que Ventas valide el
+        pago. Pasadas 2 horas se genera la alerta PAGO_PENDIENTE en el Centro de alertas.
       </div>
     }
 
@@ -67,17 +67,17 @@
       <div class="tarjeta metrica">
         <span class="metrica__etiqueta">Reservadas</span>
         <strong class="metrica__valor">{{ servicio.totalReservado(pedido) }}</strong>
-        <span class="metrica__detalle">Existencia apartada (M12)</span>
+        <span class="metrica__detalle">Existencia apartada (Inventario de producto terminado)</span>
       </div>
       <div class="tarjeta metrica metrica--adv">
         <span class="metrica__etiqueta">Pendientes</span>
         <strong class="metrica__valor">{{ servicio.totalPendiente(pedido) }}</strong>
-        <span class="metrica__detalle">Unidades por producir (M16)</span>
+        <span class="metrica__detalle">Unidades por producir (Producción)</span>
       </div>
       <div class="tarjeta metrica">
         <span class="metrica__etiqueta">Preparadas</span>
         <strong class="metrica__valor">{{ servicio.totalPreparado(pedido) }}</strong>
-        <span class="metrica__detalle">Verificadas en M18</span>
+        <span class="metrica__detalle">Verificadas en Preparación</span>
       </div>
     </div>
 
@@ -221,17 +221,17 @@
       <div class="accesos">
         @if (servicio.tieneVentaRegistrada(pedido.ventaFolio)) {
           <a class="acceso" [routerLink]="['/ventas', pedido.ventaFolio]">
-            <strong>M08 · Venta</strong>
+            <strong>Ventas</strong>
             <span>Consultar dinero, pagos y reembolsos</span>
           </a>
         } @else {
           <button type="button" class="acceso" (click)="avisoModulo('M08', 'Venta')">
-            <strong>M08 · Venta</strong>
-            <span>No hay una venta vinculada en M08</span>
+            <strong>Ventas</strong>
+            <span>No hay una venta vinculada en Ventas</span>
           </button>
         }
         <button type="button" class="acceso" (click)="avisoModulo('M16', 'Orden de producción')">
-          <strong>M16 · Producción</strong>
+          <strong>Producción</strong>
           <span>{{ servicio.totalPendiente(pedido) }} unidades por producir</span>
         </button>
         @if (
@@ -239,12 +239,12 @@
           (pedido.estado === 'EN_PREPARACION' || pedido.estado === 'LISTO_ENVIO')
         ) {
           <a class="acceso" [routerLink]="['/preparacion', pedido.preparacionFolio]">
-            <strong>M18 · Preparación</strong>
+            <strong>Preparación</strong>
             <span>Abrir hoja {{ pedido.preparacionFolio }}</span>
           </a>
         } @else {
           <button type="button" class="acceso" (click)="avisoModulo('M18', 'Preparación')">
-            <strong>M18 · Preparación</strong>
+            <strong>Preparación</strong>
             <span>{{ pedido.preparacionFolio ?? 'Sin folio; toma el pedido en la cola' }}</span>
           </button>
         }
@@ -254,12 +254,12 @@
             [routerLink]="['/entregas/seguimiento']"
             [queryParams]="{ guia: pedido.entregaGuia }"
           >
-            <strong>M19 · Entrega</strong>
+            <strong>Entregas</strong>
             <span>Rastrear guía {{ pedido.entregaGuia }}</span>
           </a>
         } @else {
           <a class="acceso" [routerLink]="['/entregas']">
-            <strong>M19 · Entrega</strong>
+            <strong>Entregas</strong>
             <span>Sin guía; revisar pedidos por asignar</span>
           </a>
         }
@@ -285,10 +285,11 @@
     </div>
 
     <p class="nota">
-      M09 es dueño del estado del pedido. Los pagos y cancelaciones se leen de M08; las reservas de
-      M12, las órdenes de M16 y las entregas de M19 solo se consultan. Cambiar prioridad, agregar una
-      nota o cancelar envía la solicitud a Flask; este frontal no ejecuta movimientos de inventario
-      ni reembolsos por sí mismo.
+      Pedidos es dueño del estado del pedido. Los pagos y cancelaciones se leen de Ventas; las
+      reservas de Inventario de producto terminado, las órdenes de Producción y las entregas del
+      módulo de Entregas solo se consultan. Cambiar prioridad, agregar una nota o cancelar envía la
+      solicitud a Flask; este frontal no ejecuta movimientos de inventario ni reembolsos por sí
+      mismo.
     </p>
   } @else {
     <div

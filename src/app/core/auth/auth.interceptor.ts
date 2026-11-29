@@ -33,27 +33,45 @@ function conCredenciales(req: HttpRequest<unknown>, token: string | null) {
   });
 }
 
+function esCsrfInvalido(error: unknown): boolean {
+  return (
+    error instanceof HttpErrorResponse &&
+    error.status === 401 &&
+    typeof error.error?.codigo === 'string' &&
+    error.error.codigo === 'CSRF_INVALIDO'
+  );
+}
+
 function renovar(
   cliente: HttpClient,
   sesion: AuthSessionService,
   base: string,
 ): Observable<RespuestaSesion> {
+  const ejecutar = () =>
+    cliente
+      .post<RespuestaSesion>(
+        `${base}/auth/refrescar`,
+        {},
+        { withCredentials: true, headers: sesion.cabeceraCsrf() },
+      )
+      .pipe(tap((respuesta) => sesion.guardarSesion(respuesta)));
+
   return from(sesion.cargarCsrf()).pipe(
-    switchMap(() =>
-      cliente
-        .post<RespuestaSesion>(
-          `${base}/auth/refrescar`,
-          {},
-          { withCredentials: true, headers: sesion.cabeceraCsrf() },
-        )
-        .pipe(
-          tap((respuesta) => sesion.guardarSesion(respuesta)),
-          catchError((error: unknown) => {
-            sesion.cerrarSesionLocal();
-            return throwError(() => error);
-          }),
-        ),
-    ),
+    switchMap(() => ejecutar()),
+    catchError((error: unknown) => {
+      if (!esCsrfInvalido(error)) {
+        sesion.cerrarSesionLocal();
+        return throwError(() => error);
+      }
+      sesion.invalidarCsrf();
+      return from(sesion.cargarCsrf()).pipe(
+        switchMap(() => ejecutar()),
+        catchError((errorReintento: unknown) => {
+          sesion.cerrarSesionLocal();
+          return throwError(() => errorReintento);
+        }),
+      );
+    }),
     finalize(() => {
       refrescoEnCurso = null;
     }),

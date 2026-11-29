@@ -3,7 +3,7 @@
 
   <div class="cabecera">
     <div>
-      <p class="eyebrow">Bloque 5 · Producción y merma · M15</p>
+      <p class="eyebrow">Bloque 5 · Producción y merma</p>
       <h1 class="titulo">Existencias de materia prima</h1>
       <p class="subtitulo">
         Físico, reservado y disponible por material y color en unidades base: m² para telas, m para
@@ -150,7 +150,7 @@
                     [texto]="etiquetaSemaforo(vista)"
                   />
                   @if (vista.plazoPendiente) {
-                    <span class="etiqueta etiqueta--alerta">Plazo M13 pendiente</span>
+                    <span class="etiqueta etiqueta--alerta">Plazo de Proveedores pendiente</span>
                   }
                   @if (vista.requiereAtencion) {
                     <span class="etiqueta etiqueta--alerta">Sin requisición</span>
@@ -188,9 +188,9 @@
       Semáforo: rojo si el disponible está en o debajo del mínimo o no cubre una orden confirmada;
       ámbar si está en o debajo del punto de reorden; verde en otro caso. El consumo diario usa el
       promedio de movimientos CONSUMO de 30 días y, sin historial, el valor manual de políticas.
-      «Plazo M13 pendiente» significa que Flask no entregó el punto de reorden ni un plazo en su
-      vista de inventario, y M13 tampoco tiene plazo para ese material; no se inventa un valor para
-      calcularlo.
+      «Plazo de Proveedores pendiente» significa que Flask no entregó el punto de reorden ni un
+      plazo en su vista de inventario, y Proveedores tampoco tiene plazo para ese material; no se
+      inventa un valor para calcularlo.
     </p>
   </div>
 
@@ -198,7 +198,7 @@
     <section class="tarjeta bloque panel-solicitud" aria-live="polite">
       <div class="panel-solicitud__cabecera">
         <div>
-          <p class="eyebrow">Conexión con M14 · Compras</p>
+          <p class="eyebrow">Conexión con Compras</p>
           <h2 class="titulo-section">Solicitud de compra sugerida</h2>
         </div>
         <button type="button" class="accion" (click)="solicitud.set(null)">Cerrar</button>
@@ -238,14 +238,14 @@
         </div>
         <div>
           <dt>Requisición abierta</dt>
-          <dd>{{ vista.requisicionAbierta ? 'Sí, ya existe en M14' : 'No detectada' }}</dd>
+          <dd>{{ vista.requisicionAbierta ? 'Sí, ya existe en Compras' : 'No detectada' }}</dd>
         </div>
       </dl>
 
       <div class="form-acciones">
         @if (puedeCapturarRequisicion() && !vista.plazoPendiente) {
           <a routerLink="/compras/requisiciones/nueva" class="boton boton--primario">
-            Abrir requisición en M14
+            Abrir requisición en Compras
           </a>
         } @else {
           <button type="button" class="boton boton--primario" disabled>
@@ -260,13 +260,14 @@
       @if (vista.plazoPendiente) {
         <p class="nota nota--advertencia">
           No se calcula un faltante sugerido: Flask no entregó el punto de reorden ni el plazo de su
-          vista, y M13 tampoco tiene plazo para este material. Captura la cantidad en M14 solo con un
-          criterio confirmado.
+          vista, y Proveedores tampoco tiene plazo para este material. Captura la cantidad en
+          Compras solo con un criterio confirmado.
         </p>
       }
       <p class="nota nota--advertencia">
-        El contrato no expone una acción desde M15 para generar la requisición. El botón abre la
-        captura de M14; captura allí el material, el color y el faltante mostrados. La ruta de
+        El contrato no expone una acción desde Inventario de materia prima para generar la
+        requisición. El botón abre la captura de Compras; captura allí el material, el color y el
+        faltante mostrados. La ruta de
         captura es de Administrador (§10): un Operativo debe solicitarla al Administrador.
       </p>
     </section>

@@ -147,7 +147,7 @@ export class DetalleVenta {
       tipo: 'cancelar',
       titulo: 'Cancelar venta',
       mensaje:
-        'La venta y su pedido pasarán a CANCELADO. Si hubo cobro, se genera un reembolso simulado. Las reservas reales se liberan en M12.',
+        'La venta y su pedido pasarán a CANCELADO. Si hubo cobro, se genera un reembolso simulado. Las reservas reales se liberan en Inventario de producto terminado.',
       etiqueta: 'Cancelar venta',
       pedirMonto: false,
       montoMaximo: 0,

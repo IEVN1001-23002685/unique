@@ -307,7 +307,10 @@ export class FormularioProducto {
 
   protected quitarMaterial(indice: number): void {
     this.lineas.removeAt(indice);
-    this.avisos.mostrar('advertencia', 'Línea eliminada. Las recetas de M11 son la fuente del costo.');
+    this.avisos.mostrar(
+      'advertencia',
+      'Línea eliminada. Recetas y costos es la fuente del costo.',
+    );
   }
 
   protected razonesActivacion(): string[] {

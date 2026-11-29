@@ -3,7 +3,7 @@
 
   <div class="cabecera">
     <div>
-      <p class="eyebrow">M10 · Variantes</p>
+      <p class="eyebrow">Productos · Variantes</p>
       <h1 class="titulo">Variantes por SKU</h1>
       <p class="subtitulo">
         Cada combinación de talla y color conserva un SKU único generado por el sistema. Una
@@ -137,7 +137,9 @@
                   <strong>{{ disponible(fila) }}</strong>
                 </td>
                 <td data-etiqueta="Origen">
-                  <button type="button" class="accion" (click)="avisoM12()">Ver en M12</button>
+                  <button type="button" class="accion" (click)="avisoM12()">
+                    Ver en inventario
+                  </button>
                 </td>
               </tr>
             }
@@ -147,8 +149,8 @@
     }
 
     <p class="nota">
-      Existencias, reservado y mínimos pertenecen a M12 y se muestran solo para consulta. Dar de
-      baja una variante no elimina su historial ni modifica las demás.
+      Existencias, reservado y mínimos pertenecen a Inventario de producto terminado y se muestran
+      solo para consulta. Dar de baja una variante no elimina su historial ni modifica las demás.
     </p>
   </div>
 </section>

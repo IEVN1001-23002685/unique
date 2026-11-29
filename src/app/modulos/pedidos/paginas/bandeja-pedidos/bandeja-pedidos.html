@@ -3,7 +3,7 @@
 
   <div class="cabecera">
     <div>
-      <p class="eyebrow">M09 · Cumplimiento</p>
+      <p class="eyebrow">Pedidos · Cumplimiento</p>
       <h1 class="titulo">Bandeja de pedidos</h1>
       <p class="subtitulo">
         Estado, reservas y estancamientos de cada pedido. Administrador edita; Operativo consulta.
@@ -118,7 +118,7 @@
     } @else if (servicio.pedidos().length === 0) {
       <div class="estado" role="status">
         <strong>Aún no hay pedidos.</strong>
-        <p>Los pedidos se crean al confirmar una venta en M05 y M08.</p>
+        <p>Los pedidos se crean al confirmar una venta desde Pago y Ventas.</p>
       </div>
     } @else if (filtrados().length === 0) {
       <div class="estado" role="status">
@@ -159,7 +159,7 @@
                   [texto]="tiempo(pedido) + ' en ' + columna.etiqueta.toLowerCase()"
                 />
                 @if (pedido.estadoPago === 'PENDIENTE') {
-                  <span class="tarjeta-pedido__pago">Pago por validar en M08</span>
+                  <span class="tarjeta-pedido__pago">Pago por validar en Ventas</span>
                 }
               </a>
             }
@@ -224,7 +224,7 @@
     <p class="nota">
       Umbrales de estancamiento (§8.2): RECIBIDO 2 h, CONFIRMADO 24 h, EN_PRODUCCION 7 d,
       EN_PREPARACION 24 h, LISTO_ENVIO 24 h y EN_REPARTO 24 h. Ámbar al 75 % y rojo al superarlos.
-      Umbrales configurables en M22.
+      Umbrales configurables en Administración del sistema.
     </p>
   </div>
 </section>

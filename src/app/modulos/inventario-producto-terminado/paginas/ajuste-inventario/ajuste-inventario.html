@@ -3,7 +3,7 @@
 
   <div class="cabecera">
     <div>
-      <p class="eyebrow">M12 · Inventario de producto terminado</p>
+      <p class="eyebrow">Inventario de producto terminado</p>
       <h1 class="titulo">Ajuste de inventario</h1>
       <p class="subtitulo">
         Conteo físico por SKU. Se compara lo contado contra el sistema; la diferencia queda
@@ -32,7 +32,7 @@
       } @else if (filas().length === 0) {
         <div class="estado" role="status">
           <strong>No hay SKU disponibles.</strong>
-          <p>Da de alta variantes en M10 antes de registrar un conteo.</p>
+          <p>Da de alta variantes en Productos antes de registrar un conteo.</p>
         </div>
       } @else {
         <div class="campo">
@@ -145,8 +145,9 @@
   </div>
 
   <p class="nota">
-    Solo existen cuatro formas de cambiar existencias: alta por producción aprobada (M16), salida
-    por envío (M19), reingreso aprobado (M07) y ajuste o merma. Este formulario implementa la última
+    Solo existen cuatro formas de cambiar existencias: alta por producción aprobada (Producción),
+    salida por envío (Entregas), reingreso aprobado (Cambios y devoluciones) y ajuste o merma. Este
+    formulario implementa la última
     sin editar la tabla a mano. Flask valida el ajuste, persiste el cambio y asienta el movimiento
     AJUSTE; el historial nunca se modifica.
   </p>

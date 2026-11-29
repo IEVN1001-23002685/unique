@@ -3,7 +3,7 @@
 
   <div class="cabecera">
     <div>
-      <p class="eyebrow">Bloque 5 · Administración de M15</p>
+      <p class="eyebrow">Bloque 5 · Administración de Inventario de materia prima</p>
       <h1 class="titulo">Políticas de reposición</h1>
       <p class="subtitulo">
         Stock mínimo, stock de seguridad y consumo diario manual por material y color. El punto de
@@ -131,7 +131,7 @@
                 </td>
                 <td data-etiqueta="Pto. reorden" class="celda-numero">
                   @if (vista.plazoPendiente) {
-                    <span class="etiqueta etiqueta--alerta">Plazo M13 pendiente</span>
+                    <span class="etiqueta etiqueta--alerta">Plazo de Proveedores pendiente</span>
                   } @else {
                     {{ puntoReorden(indice) | number: '1.0-4' : 'es-MX' }}
                   }
@@ -160,8 +160,8 @@
       Con historial de CONSUMO en los últimos 30 días, Flask usa el promedio de ese periodo aunque
       el valor manual sea distinto; el manual aplica solo mientras no haya historial. Los cambios se
       guardan en Flask con PATCH sobre la política del material. El punto de reorden queda marcado
-      como pendiente cuando Flask no lo calcula ni informa plazo y M13 tampoco registra plazo para
-      ese material.
+      como pendiente cuando Flask no lo calcula ni informa plazo y Proveedores tampoco registra
+      plazo para ese material.
     </p>
   </form>
 </section>

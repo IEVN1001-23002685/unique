@@ -84,7 +84,7 @@ export class Variantes {
   protected avisoM12(): void {
     this.avisos.mostrar(
       'informacion',
-      'M12 · Inventario de prendas aún no está implementado. Las existencias se consultan, nunca se editan desde M10.',
+      'Inventario de producto terminado: las existencias se consultan, nunca se editan desde Productos.',
     );
   }
 }

@@ -3,7 +3,7 @@
 
   <div class="cabecera">
     <div>
-      <p class="eyebrow">Bloque 5 · Administración de M15</p>
+      <p class="eyebrow">Bloque 5 · Administración de Inventario de materia prima</p>
       <h1 class="titulo">
         {{
           esFormulario
@@ -188,8 +188,9 @@
         </div>
 
         <p class="nota">
-          El plazo del proveedor principal no se captura aquí: M15 lo toma de la vista de Flask o lo
-          consulta en M13 y se usa para calcular el punto de reorden. Si ninguno lo informa, la
+          El plazo del proveedor principal no se captura aquí: Inventario de materia prima lo toma
+          de la vista de Flask o lo consulta en Proveedores y se usa para calcular el punto de
+          reorden. Si ninguno lo informa, la
           pantalla de políticas marca el plazo como pendiente.
         </p>
 
@@ -202,7 +203,7 @@
         <p class="nota nota--advertencia">
           La unicidad del código y la baja sin referencias se validan aquí solo de forma local.
           Flask debe repetir la validación de forma autoritativa (codigoUnico asíncrono y recetas de
-          M11).
+          Recetas y costos).
         </p>
       </form>
     }
@@ -298,7 +299,7 @@
       <p class="nota">
         Eliminar solo es posible si el material no tiene lotes ni recetas. Con lotes, la interfaz
         envía la baja y Flask debe desactivarlo para conservar el historial; la revisión de recetas
-        corresponde a M11 y también debe ejecutarse en Flask.
+        corresponde a Recetas y costos y también debe ejecutarse en Flask.
       </p>
     </div>
   }

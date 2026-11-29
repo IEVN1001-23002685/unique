@@ -239,8 +239,8 @@ export class InventarioServicio {
     ).pipe(
       catchError((error: unknown) => {
         this.limitacionCatalogosInterno.set(
-          `No fue posible consultar categorías de material de M22: ${mensajeError(error)}. ` +
-            'El alta usará solo las categorías ya presentes en el catálogo de M15.',
+          `No fue posible consultar categorías de material en Administración del sistema: ${mensajeError(error)}. ` +
+            'El alta usará solo las categorías ya presentes en el inventario de materia prima.',
         );
         return of([] as CategoriaMaterialApi[]);
       }),
@@ -248,7 +248,7 @@ export class InventarioServicio {
     const requisiciones = listarTodo<RequisicionApi>(this.api, '/requisiciones').pipe(
       catchError((error: unknown) => {
         this.limitacionRequisicionesInterno.set(
-          `No fue posible consultar requisiciones abiertas de M14: ${mensajeError(error)}. ` +
+          `No fue posible consultar requisiciones abiertas de Compras: ${mensajeError(error)}. ` +
             'El indicador «Sin requisición» es orientativo: Flask debe confirmar la existencia ' +
             'de una requisición antes de generar una automática.',
         );

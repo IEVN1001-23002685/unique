@@ -52,7 +52,7 @@ export class PendientesProduccion {
   protected crearOrden(grupo: PendienteProduccion): void {
     this.avisos.mostrar(
       'informacion',
-      `La demanda de ${grupo.sku} (${grupo.demanda} unidad(es)) está lista para M16. Crear o ajustar la orden requiere la integración con Flask; no se simuló ninguna orden.`,
+      `La demanda de ${grupo.sku} (${grupo.demanda} unidad(es)) está lista para Producción. Crear o ajustar la orden requiere la integración con Flask; no se simuló ninguna orden.`,
     );
   }
 }

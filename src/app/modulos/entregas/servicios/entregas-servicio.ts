@@ -219,7 +219,7 @@ export class EntregasServicio {
     return {
       ok: true,
       folio,
-      mensaje: `Entrega ${folio} programada con ${repartidor.nombre}. La guía se publica en M06 al integrar Flask.`,
+      mensaje: `Entrega ${folio} programada con ${repartidor.nombre}. La guía se publica en Mis pedidos al integrar Flask.`,
     };
   }
 
@@ -249,7 +249,7 @@ export class EntregasServicio {
     return {
       ok: true,
       mensaje:
-        'Salida confirmada en la demo. La baja SALIDA_ENVIO en M12 y el paso a EN_REPARTO en M09/M06 requieren Flask.',
+        'Salida confirmada en la demo. La baja SALIDA_ENVIO en Inventario de producto terminado y el paso a EN_REPARTO en Pedidos y Mis pedidos requieren Flask.',
     };
   }
 
@@ -273,7 +273,7 @@ export class EntregasServicio {
     return {
       ok: true,
       mensaje:
-        'Entrega registrada en la demo. El paso a ENTREGADO en M09 y la ventana de devolución en M07 requieren Flask.',
+        'Entrega registrada en la demo. El paso a ENTREGADO en Pedidos y la ventana de devolución en Cambios y devoluciones requieren Flask.',
     };
   }
 
@@ -296,13 +296,13 @@ export class EntregasServicio {
       return {
         ok: true,
         mensaje:
-          'Segundo intento fallido: se abre una alerta crítica. El Administrador debe reprogramar o cancelar con reembolso; la decisión real corresponde a M21 y Flask.',
+          'Segundo intento fallido: se abre una alerta crítica. El Administrador debe reprogramar o cancelar con reembolso; la decisión real corresponde al Centro de alertas y Flask.',
       };
     }
     return {
       ok: true,
       mensaje:
-        'Intento fallido registrado. En producción se reingresaría la existencia conservando la reserva (M12), el pedido volvería a LISTO_ENVIO (M09) y se programaría otro intento; requiere Flask.',
+        'Intento fallido registrado. En producción se reingresaría la existencia conservando la reserva (Inventario de producto terminado), el pedido volvería a LISTO_ENVIO (Pedidos) y se programaría otro intento; requiere Flask.',
     };
   }
 
@@ -343,7 +343,7 @@ export class EntregasServicio {
     return {
       ok: true,
       folio: nuevoFolio,
-      mensaje: `Decisión del Administrador: reprogramada como ${nuevoFolio}. El reingreso y la alerta real requieren Flask (M12/M21).`,
+      mensaje: `Decisión del Administrador: reprogramada como ${nuevoFolio}. El reingreso y la alerta real requieren Flask (Inventario de producto terminado y Centro de alertas).`,
     };
   }
 
@@ -366,7 +366,7 @@ export class EntregasServicio {
     return {
       ok: true,
       mensaje:
-        'Decisión del Administrador: cancelar con reembolso. La cancelación en M09 y el reembolso en M08 requieren Flask.',
+        'Decisión del Administrador: cancelar con reembolso. La cancelación en Pedidos y el reembolso en Ventas requieren Flask.',
     };
   }
 

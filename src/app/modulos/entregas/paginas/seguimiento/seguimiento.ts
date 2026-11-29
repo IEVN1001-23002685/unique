@@ -100,7 +100,7 @@ export class Seguimiento {
         }
       : {
           titulo: 'Cancelar con reembolso',
-          mensaje: `La guía ${pendiente.folio} se cancelará en la demo. La cancelación del pedido y el reembolso requieren Flask (M09/M08).`,
+          mensaje: `La guía ${pendiente.folio} se cancelará en la demo. La cancelación del pedido y el reembolso requieren Flask (Pedidos y Ventas).`,
           etiqueta: 'Cancelar y reembolsar',
         };
   });

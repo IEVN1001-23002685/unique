@@ -168,7 +168,7 @@ export const REQUISICIONES_SIMULADAS: Requisicion[] = [
     fecha: '2026-11-19',
     estado: 'PENDIENTE',
     prioridad: 'URGENTE',
-    solicitadaPor: 'Producción · M16',
+    solicitadaPor: 'Producción',
     notas: 'Falta estambre para el pedido más antiguo en espera.',
     lineas: [
       {
@@ -252,7 +252,7 @@ export const REQUISICIONES_SIMULADAS: Requisicion[] = [
     fecha: '2026-11-21',
     estado: 'PENDIENTE',
     prioridad: 'NORMAL',
-    solicitadaPor: 'Sistema · M21',
+    solicitadaPor: 'Centro de alertas (sistema)',
     notas: 'Rib negro sin proveedor alterno: aplica compra directa.',
     lineas: [
       {

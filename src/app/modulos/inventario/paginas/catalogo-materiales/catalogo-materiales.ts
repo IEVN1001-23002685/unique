@@ -162,7 +162,7 @@ export class CatalogoMateriales {
             'error',
             detalle
               ? `No se pudo resolver la categoría del material. ${detalle}`
-              : 'No se pudo resolver la categoría del material en el catálogo de M22.',
+              : 'No se pudo resolver la categoría del material en Administración del sistema.',
           );
           return;
         }
@@ -196,7 +196,7 @@ export class CatalogoMateriales {
             ? `${material.codigo} ya no está en el catálogo.`
             : resultado === 'desactivado'
               ? `Baja enviada para ${material.codigo}: con lotes en esta vista se espera que Flask lo desactive y conserve el historial.`
-              : `Baja enviada para ${material.codigo}. Flask debe confirmar que no hay lotes ni recetas (M11) antes de eliminarlo.`,
+              : `Baja enviada para ${material.codigo}. Flask debe confirmar que no hay lotes ni recetas registradas antes de eliminarlo.`,
         ),
       error: (error: unknown) => this.avisos.mostrar('error', mensajeError(error)),
     });

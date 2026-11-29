@@ -539,7 +539,7 @@ export class DashboardServicio {
         titulo: `${fila.sku} sin disponible`,
         detalle: `Existencia ${fila.existencia}, reservado ${fila.reservado}. Revisar reposición.`,
         severidad: 'CRITICA',
-        origen: 'M12 · Inventario de producto terminado',
+        origen: 'Inventario de producto terminado',
         ruta: ['/operacion', 'inventario-pt'],
       });
     }
@@ -551,7 +551,7 @@ export class DashboardServicio {
         titulo: `Dos intentos fallidos · ${entrega.folio}`,
         detalle: `${entrega.cliente} requiere decisión del Administrador.`,
         severidad: 'CRITICA',
-        origen: 'M19 · Entregas',
+        origen: 'Entregas',
         ruta: ['/entregas', 'seguimiento'],
       });
     }
@@ -563,7 +563,7 @@ export class DashboardServicio {
         titulo: `Pedido estancado · ${pedido.folio}`,
         detalle: `${pedido.cliente} supera el umbral de su estado actual.`,
         severidad: 'CRITICA',
-        origen: 'M09 · Pedidos',
+        origen: 'Pedidos',
         ruta: ['/admin', 'pedidos'],
       });
     }
@@ -620,7 +620,7 @@ export class DashboardServicio {
       {
         etiqueta: 'Exactitud de inventario',
         valor: porcentaje(EXACTITUD_INVENTARIO_DEMO),
-        detalle: 'Demostración: los conteos se registrarán en M12',
+        detalle: 'Demostración: los conteos se registrarán en el inventario de producto terminado',
         tono: 'INFO',
       },
       {
@@ -647,7 +647,7 @@ export class DashboardServicio {
       {
         etiqueta: 'Alertas abiertas',
         valor: numero(this.alertasCriticas().length),
-        detalle: 'Proyección local; revisar centro de alertas M21',
+        detalle: 'Proyección local; revisar el centro de alertas',
         tono: this.alertasCriticas().length > 0 ? 'ROJO' : 'VERDE',
       },
       {
@@ -734,7 +734,7 @@ export class DashboardServicio {
     {
       etiqueta: 'Pedidos estancados',
       valor: numero(this.pedidosEstancados().length),
-      detalle: 'Semáforo rojo en M09',
+      detalle: 'Semáforo rojo en pedidos',
       tono: this.pedidosEstancados().length > 0 ? 'ROJO' : 'VERDE',
     },
     {

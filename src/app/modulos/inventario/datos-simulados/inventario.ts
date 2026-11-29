@@ -584,7 +584,7 @@ const FILAS_MOVIMIENTO: FilaMovimiento[] = [
     89.1975,
     'OP-2026-0135',
     'Consumo por PEPS',
-    'Producción · M16',
+    'Producción',
   ],
   [
     '2026-11-18',
@@ -596,7 +596,7 @@ const FILAS_MOVIMIENTO: FilaMovimiento[] = [
     89.1975,
     'OP-2026-0139',
     'Consumo por PEPS',
-    'Producción · M16',
+    'Producción',
   ],
   [
     '2026-11-22',
@@ -608,7 +608,7 @@ const FILAS_MOVIMIENTO: FilaMovimiento[] = [
     89.1975,
     'OP-2026-0142',
     'Consumo por PEPS',
-    'Producción · M16',
+    'Producción',
   ],
   [
     '2026-11-12',
@@ -644,7 +644,7 @@ const FILAS_MOVIMIENTO: FilaMovimiento[] = [
     25.731,
     'OP-2026-0136',
     'Consumo por PEPS',
-    'Producción · M16',
+    'Producción',
   ],
   [
     '2026-11-10',
@@ -656,7 +656,7 @@ const FILAS_MOVIMIENTO: FilaMovimiento[] = [
     25.731,
     'OP-2026-0140',
     'Consumo por PEPS',
-    'Producción · M16',
+    'Producción',
   ],
   [
     '2026-11-16',
@@ -668,7 +668,7 @@ const FILAS_MOVIMIENTO: FilaMovimiento[] = [
     25.731,
     'OP-2026-0140',
     'Consumo por PEPS',
-    'Producción · M16',
+    'Producción',
   ],
   [
     '2026-11-09',
@@ -680,7 +680,7 @@ const FILAS_MOVIMIENTO: FilaMovimiento[] = [
     50.2857,
     'OP-2026-0136',
     'Reversa de orden cancelada',
-    'Producción · M16',
+    'Producción',
   ],
   [
     '2026-11-05',
@@ -692,7 +692,7 @@ const FILAS_MOVIMIENTO: FilaMovimiento[] = [
     0.247619,
     'OP-2026-0141',
     'Consumo por PEPS',
-    'Producción · M16',
+    'Producción',
   ],
   [
     '2026-11-20',
@@ -704,7 +704,7 @@ const FILAS_MOVIMIENTO: FilaMovimiento[] = [
     0.247619,
     'OP-2026-0143',
     'Consumo por PEPS',
-    'Producción · M16',
+    'Producción',
   ],
   [
     '2026-11-08',
@@ -716,7 +716,7 @@ const FILAS_MOVIMIENTO: FilaMovimiento[] = [
     0.012741,
     'OP-2026-0138',
     'Consumo de costura',
-    'Producción · M16',
+    'Producción',
   ],
   [
     '2026-11-16',
@@ -740,7 +740,7 @@ const FILAS_MOVIMIENTO: FilaMovimiento[] = [
     0.65,
     'OP-2026-0142',
     'Etiquetas aplicadas',
-    'Producción · M16',
+    'Producción',
   ],
   [
     '2026-11-21',
@@ -764,7 +764,7 @@ const FILAS_MOVIMIENTO: FilaMovimiento[] = [
     76.5333,
     'OP-2026-0137',
     'Consumo por PEPS',
-    'Producción · M16',
+    'Producción',
   ],
 ];
 

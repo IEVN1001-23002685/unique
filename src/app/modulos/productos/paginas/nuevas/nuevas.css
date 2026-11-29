@@ -31,7 +31,13 @@
 
 .prenda__cuerpo {
   display: grid;
-  gap: 0.6rem;
+  gap: 0.7rem;
+  padding: 1rem 1.15rem 1.25rem;
+}
+
+.prenda__cuerpo .boton {
+  justify-self: start;
+  margin-top: 0.25rem;
 }
 
 .prenda__categoria {
@@ -71,24 +77,97 @@
   background-color: var(--color-unique-rosa-lavanda);
 }
 
+.seccion__titulo {
+  margin: 0 0 1rem;
+  padding: 0 0 0.6rem;
+  border-bottom: 2px solid var(--color-unique-rosa-lavanda);
+  color: var(--color-unique-morado);
+  font-family: var(--font-titulo);
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
 .variables {
   display: grid;
-  gap: 1.5rem;
+  gap: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-unique-rosa-lavanda);
+  border-radius: 16px;
+  background-color: var(--color-unique-blanco);
+}
+
+.variables > div {
+  display: grid;
+  gap: 0.65rem;
+  padding: 0.9rem 1rem;
+  border-bottom: 1px solid var(--color-unique-rosa-lavanda);
+}
+
+.variables > div:last-child {
+  border-bottom: 0;
+}
+
+.variables h3 {
+  margin: 0;
+  color: var(--color-unique-morado);
+  font-family: var(--font-interfaz);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.nota {
+  margin: 1rem 0 0;
+  padding: 0.75rem 0.9rem;
+  border-radius: 12px;
+  background-color: var(--color-unique-info-suave);
+  color: #2b5496;
+  font-family: var(--font-texto);
+  font-size: 0.8rem;
+  line-height: 1.5;
 }
 
 .chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  align-items: center;
+  gap: 0.55rem;
 }
 
 .chips .chip {
-  font-size: 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid var(--color-unique-rosa-lavanda);
+  border-radius: 999px;
+  background-color: var(--color-unique-fila);
+  color: var(--color-unique-texto);
+  font-family: var(--font-interfaz);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.chips .chip--activo {
+  border-color: var(--color-unique-orquidea);
+  background-color: var(--color-unique-rosa-lavanda);
+  color: var(--color-unique-morado);
 }
 
 @media (min-width: 640px) {
   .tarjetas {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .variables > div {
+    grid-template-columns: minmax(9.5rem, 0.8fr) minmax(0, 2fr);
+    align-items: start;
+    column-gap: 1rem;
+  }
+
+  .variables h3 {
+    padding: 0.35rem 0.6rem;
+    border-radius: 10px;
+    background-color: var(--color-unique-fila);
   }
 }
 
@@ -99,5 +178,22 @@
 
   .variables {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .variables > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+    padding: 1.1rem 1.25rem;
+    border-bottom: 0;
+  }
+
+  .variables > div + div {
+    border-left: 1px solid var(--color-unique-rosa-lavanda);
+  }
+
+  .variables h3 {
+    padding: 0;
+    border-radius: 0;
+    background-color: transparent;
   }
 }

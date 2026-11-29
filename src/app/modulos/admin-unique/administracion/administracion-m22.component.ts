@@ -1,8 +1,9 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, DestroyRef, inject, OnDestroy, OnInit } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Observable } from 'rxjs';
+import { finalize, Observable, Subscription, timeout, TimeoutError } from 'rxjs';
 import { mensajeError } from '../../../core/api/errores';
 import {
   AdministracionService,
@@ -21,6 +22,10 @@ import {
 } from '../services/ui-admin.models';
 
 type Pestana = 'usuarios' | 'clientes' | 'catalogos' | 'configuracion' | 'bitacora';
+
+/** Espera local por petición; no modifica el timeout global del cliente HTTP. */
+const TIEMPO_ESPERA_CARGA = 12000;
+const TIEMPO_ESPERA_GUARDADO = 15000;
 
 interface GrupoConfiguracion {
   titulo: string;
@@ -86,11 +91,12 @@ const CLAVES_ESTANCAMIENTO = new Set([
   templateUrl: './administracion-m22.component.html',
   styleUrls: ['../preparacion/modulos-admin.css', './administracion-m22.css'],
 })
-export class AdministracionM22Component implements OnInit {
+export class AdministracionM22Component implements OnInit, OnDestroy {
   private readonly servicio = inject(AdministracionService);
   private readonly fb = inject(FormBuilder);
   private readonly ruta = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly recursos = RECURSOS_CATALOGO;
   readonly camposCatalogo = CAMPOS_CATALOGO;
@@ -120,10 +126,16 @@ export class AdministracionM22Component implements OnInit {
   porPagina = 20;
   total = 0;
   cargando = true;
+  cargandoSeccion: Pestana = 'usuarios';
+  resultadoCarga = '';
+  guardandoConfiguracion = false;
   error = '';
-  /** Una entrada por pestaña ya visitada; el botón Actualizar y los filtros la invalidan. */
+  /** Solo se guarda tras una respuesta correcta; un error elimina la entrada y permite reintentar. */
   private readonly estados: Partial<Record<Pestana, EstadoAdministracion>> = {};
   private pestanaActual: Pestana | null = null;
+  private readonly cargasEnCurso = new Set<Pestana>();
+  private readonly suscripciones = new Map<Pestana, Subscription>();
+  private guardandoSuscripcion: Subscription | null = null;
   aviso = '';
   passwordPendiente: UsuarioAdmin | null = null;
 
@@ -161,10 +173,22 @@ export class AdministracionM22Component implements OnInit {
     return this.usuarios.length >= this.total;
   }
 
+  etiquetaSeccion(seccion: Pestana): string {
+    const etiquetas: Record<Pestana, string> = {
+      usuarios: 'Usuarios y roles',
+      clientes: 'Clientes',
+      catalogos: 'Catálogos',
+      configuracion: 'Configuración',
+      bitacora: 'Bitácora',
+    };
+    return etiquetas[seccion];
+  }
+
   /** La API solo edita claves existentes: sin siembra no hay parámetros que mostrar. */
   get configuracionVacia(): boolean {
     return (
       !this.cargando &&
+      !this.guardandoConfiguracion &&
       !this.error &&
       this.pestana === 'configuracion' &&
       this.configuracion.length === 0
@@ -191,7 +215,7 @@ export class AdministracionM22Component implements OnInit {
       },
       {
         titulo: 'Estancamiento y alertas',
-        nota: 'Umbrales que M21 usa para detectar pedidos detenidos.',
+        nota: 'Umbrales que el centro de alertas usa para detectar pedidos detenidos.',
         parametros: this.configuracion.filter((p) => CLAVES_ESTANCAMIENTO.has(p.clave)),
       },
       {
@@ -216,9 +240,15 @@ export class AdministracionM22Component implements OnInit {
       configuracion: 'configuracion',
       bitacora: 'bitacora',
     };
-    this.ruta.paramMap.subscribe((params) => {
+    this.ruta.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       this.activarPestana(secciones[params.get('seccion') ?? ''] ?? 'usuarios');
     });
+  }
+
+  ngOnDestroy(): void {
+    this.guardandoSuscripcion?.unsubscribe();
+    this.guardandoSuscripcion = null;
+    for (const seccion of [...this.suscripciones.keys()]) this.cancelarCarga(seccion);
   }
 
   cambiar(pestana: Pestana): void {
@@ -227,32 +257,38 @@ export class AdministracionM22Component implements OnInit {
     void this.router.navigate(['/panel-admin/sistema', pestana]);
   }
 
-  /** Cambia de sección reutilizando el estado ya cargado; solo pide datos en la primera visita. */
+  /** Cambia de sección reutilizando el estado ya cargado; solo pide datos si no hay caché válida. */
   private activarPestana(destino: Pestana): void {
     if (this.pestanaActual === destino) return;
-    if (this.pestanaActual && !this.cargando) this.guardar(this.pestanaActual);
+    if (this.pestanaActual) {
+      this.cancelarCarga(this.pestanaActual);
+      if (this.error) delete this.estados[this.pestanaActual];
+      // El estado ya se guardó al recibir una respuesta válida; no se cachean cargas canceladas.
+    }
 
     const cached = this.estados[destino];
     this.pestana = destino;
     this.pestanaActual = destino;
+    this.error = '';
+    this.aviso = '';
+    this.passwordPendiente = null;
+    this.resultadoCarga = '';
+    this.cargando = this.cargasEnCurso.has(destino);
+    this.cargandoSeccion = destino;
 
     if (cached) {
       this.restaurar(cached);
-      this.cargando = false;
-      this.error = '';
-      this.aviso = '';
-      this.passwordPendiente = null;
+      this.cargando = this.cargasEnCurso.has(destino);
       return;
     }
+
+    if (this.cargando) return;
 
     this.pagina = 1;
     this.filtro = '';
     this.filtroActivo = null;
     this.filtrosBitacora = this.filtrosVacios();
-    this.error = '';
-    this.aviso = '';
     this.clienteDetalle = null;
-    this.passwordPendiente = null;
     this.cargar();
   }
 
@@ -318,6 +354,8 @@ export class AdministracionM22Component implements OnInit {
   }
 
   cargar(): void {
+    // Mientras el PATCH está en curso, un GET sobrescribiría los valores que se están guardando.
+    if (this.pestana === 'configuracion' && this.guardandoConfiguracion) return;
     this.cargando = true;
     this.error = '';
     if (this.pestana === 'usuarios') return this.cargarUsuarios();
@@ -331,107 +369,149 @@ export class AdministracionM22Component implements OnInit {
     this.total = total;
     this.pagina = pagina;
     this.porPagina = porPagina;
-    this.cargando = false;
+  }
+
+  private cancelarCarga(seccion: Pestana): void {
+    this.suscripciones.get(seccion)?.unsubscribe();
+    this.suscripciones.delete(seccion);
+    this.cargasEnCurso.delete(seccion);
+  }
+
+  /** Una sola petición activa por pestaña: cancela la anterior, aplica timeout y limpia el estado. */
+  private suscribirCarga<T>(
+    seccion: Pestana,
+    fuente: Observable<T>,
+    mensajePredeterminado: string,
+    aplicar: (valor: T) => number,
+  ): void {
+    this.cancelarCarga(seccion);
+    const suscripcion = new Subscription();
+    this.suscripciones.set(seccion, suscripcion);
+    this.cargasEnCurso.add(seccion);
+    this.cargandoSeccion = seccion;
+    if (seccion === this.pestana) {
+      this.cargando = true;
+      this.error = '';
+      this.resultadoCarga = '';
+    }
+
+    let estado: 'listo' | 'error' = 'error';
+    let registros = 0;
+    suscripcion.add(
+      fuente
+        .pipe(
+          timeout(TIEMPO_ESPERA_CARGA),
+          finalize(() => {
+            if (this.suscripciones.get(seccion) !== suscripcion) return;
+            this.suscripciones.delete(seccion);
+            this.cargasEnCurso.delete(seccion);
+            if (seccion === this.pestana) {
+              this.cargando = this.cargasEnCurso.has(seccion);
+              this.resultadoCarga =
+                estado === 'listo'
+                  ? `${this.etiquetaSeccion(seccion)}: ${registros} registros disponibles.`
+                  : '';
+            }
+          }),
+        )
+        .subscribe({
+          next: (valor) => {
+            if (this.pestanaActual !== seccion) return;
+            registros = aplicar(valor);
+            estado = 'listo';
+            // Un resultado vacío no se considera caché válida: al volver se consulta de nuevo.
+            if (registros > 0) this.guardar(seccion);
+            else delete this.estados[seccion];
+          },
+          error: (error: unknown) => {
+            if (this.pestanaActual !== seccion) return;
+            this.error = this.mensajePeticion(error, mensajePredeterminado);
+            delete this.estados[seccion];
+          },
+        }),
+    );
+  }
+
+  private mensajePeticion(error: unknown, predeterminado: string): string {
+    if (error instanceof TimeoutError) {
+      return 'La solicitud tardó demasiado. Revisa la conexión con la API y vuelve a intentar.';
+    }
+    return mensajeError(error, predeterminado);
   }
 
   private cargarUsuarios(): void {
-    delete this.estados['usuarios'];
-    this.servicio.listarUsuarios({ pagina: this.pagina, por_pagina: this.porPagina }).subscribe({
-      next: (respuesta) => {
-        if (this.pestanaActual !== 'usuarios') return;
+    this.suscribirCarga(
+      'usuarios',
+      this.servicio.listarUsuarios({ pagina: this.pagina, por_pagina: this.porPagina }),
+      'No se pudo cargar la lista de usuarios.',
+      (respuesta) => {
         this.usuarios = respuesta.items;
         this.aplicarPagina(respuesta.total, respuesta.pagina, respuesta.por_pagina);
-        this.guardar('usuarios');
+        return respuesta.total;
       },
-      error: (error: unknown) => {
-        if (this.pestanaActual !== 'usuarios') return;
-        this.error = mensajeError(error, 'No se pudo cargar la lista de usuarios.');
-        this.cargando = false;
-      },
-    });
+    );
   }
 
   private cargarClientes(): void {
-    delete this.estados['clientes'];
-    this.servicio.listarClientes({ pagina: this.pagina, por_pagina: this.porPagina }).subscribe({
-      next: (respuesta) => {
-        if (this.pestanaActual !== 'clientes') return;
+    this.suscribirCarga(
+      'clientes',
+      this.servicio.listarClientes({ pagina: this.pagina, por_pagina: this.porPagina }),
+      'No se pudo cargar el directorio de clientes.',
+      (respuesta) => {
         this.clientes = respuesta.items;
         this.aplicarPagina(respuesta.total, respuesta.pagina, respuesta.por_pagina);
-        this.guardar('clientes');
+        return respuesta.total;
       },
-      error: (error: unknown) => {
-        if (this.pestanaActual !== 'clientes') return;
-        this.error = mensajeError(error, 'No se pudo cargar el directorio de clientes.');
-        this.cargando = false;
-      },
-    });
+    );
   }
 
   private cargarCatalogo(): void {
-    delete this.estados['catalogos'];
-    this.servicio
-      .listarCatalogo(this.recurso, {
+    this.suscribirCarga(
+      'catalogos',
+      this.servicio.listarCatalogo(this.recurso, {
         q: this.filtro || undefined,
         activa: this.filtroActivo ?? undefined,
-      })
-      .subscribe({
-        next: (respuesta) => {
-          if (this.pestanaActual !== 'catalogos') return;
-          this.catalogos = respuesta.items;
-          this.aplicarPagina(respuesta.total, respuesta.pagina, respuesta.por_pagina);
-          this.guardar('catalogos');
-        },
-        error: (error: unknown) => {
-          if (this.pestanaActual !== 'catalogos') return;
-          this.error = mensajeError(error, 'No se pudo cargar el catálogo.');
-          this.cargando = false;
-        },
-      });
+      }),
+      'No se pudo cargar el catálogo.',
+      (respuesta) => {
+        this.catalogos = respuesta.items;
+        this.aplicarPagina(respuesta.total, respuesta.pagina, respuesta.por_pagina);
+        return respuesta.total;
+      },
+    );
   }
 
   private cargarConfiguracion(): void {
-    delete this.estados['configuracion'];
-    this.servicio.listarConfiguracion().subscribe({
-      next: (parametros) => {
-        if (this.pestanaActual !== 'configuracion') return;
+    this.suscribirCarga(
+      'configuracion',
+      this.servicio.listarConfiguracion(),
+      'No se pudo cargar la configuración.',
+      (parametros) => {
         this.configuracion = parametros;
         this.configuracionOriginal = parametros.map((p) => ({ ...p }));
         this.total = parametros.length;
-        this.cargando = false;
-        this.guardar('configuracion');
+        return parametros.length;
       },
-      error: (error: unknown) => {
-        if (this.pestanaActual !== 'configuracion') return;
-        this.error = mensajeError(error, 'No se pudo cargar la configuración.');
-        this.cargando = false;
-      },
-    });
+    );
   }
 
   cargarBitacora(): void {
-    delete this.estados['bitacora'];
-    this.servicio
-      .listarBitacora({
+    this.suscribirCarga(
+      'bitacora',
+      this.servicio.listarBitacora({
         accion: this.filtrosBitacora.accion || undefined,
         entidad: this.filtrosBitacora.entidad || undefined,
         usuario_id: this.filtrosBitacora.usuario_id ?? undefined,
         desde: this.filtrosBitacora.desde || undefined,
         hasta: this.filtrosBitacora.hasta || undefined,
-      })
-      .subscribe({
-        next: (respuesta) => {
-          if (this.pestanaActual !== 'bitacora') return;
-          this.bitacora = respuesta.items;
-          this.aplicarPagina(respuesta.total, respuesta.pagina, respuesta.por_pagina);
-          this.guardar('bitacora');
-        },
-        error: (error: unknown) => {
-          if (this.pestanaActual !== 'bitacora') return;
-          this.error = mensajeError(error, 'No se pudo cargar la bitácora.');
-          this.cargando = false;
-        },
-      });
+      }),
+      'No se pudo cargar la bitácora.',
+      (respuesta) => {
+        this.bitacora = respuesta.items;
+        this.aplicarPagina(respuesta.total, respuesta.pagina, respuesta.por_pagina);
+        return respuesta.total;
+      },
+    );
   }
 
   cambiarPagina(delta: number): void {
@@ -448,6 +528,7 @@ export class AdministracionM22Component implements OnInit {
   }
 
   reintentar(): void {
+    delete this.estados[this.pestana];
     this.cargar();
   }
 
@@ -484,16 +565,19 @@ export class AdministracionM22Component implements OnInit {
         rol: valores.rol ?? undefined,
         acepta_promociones: valores.acepta_promociones ?? undefined,
       };
-      this.servicio.actualizarUsuario(this.editandoUsuario, cambios).subscribe({
-        next: () => {
-          this.aviso = 'Usuario actualizado.';
-          this.limpiarUsuario();
-          this.cargarUsuarios();
-        },
-        error: (error: unknown) => {
-          this.error = mensajeError(error, 'No se pudo actualizar el usuario.');
-        },
-      });
+      this.servicio
+        .actualizarUsuario(this.editandoUsuario, cambios)
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe({
+          next: () => {
+            this.aviso = 'Usuario actualizado.';
+            this.limpiarUsuario();
+            this.cargarUsuarios();
+          },
+          error: (error: unknown) => {
+            this.error = mensajeError(error, 'No se pudo actualizar el usuario.');
+          },
+        });
       return;
     }
     this.servicio
@@ -506,6 +590,7 @@ export class AdministracionM22Component implements OnInit {
         rol: valores.rol,
         acepta_promociones: valores.acepta_promociones ?? false,
       })
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
           this.aviso = 'Usuario creado.';
@@ -566,7 +651,7 @@ export class AdministracionM22Component implements OnInit {
       usuario.estado_cuenta === 'ACTIVA'
         ? this.servicio.desactivarUsuario(usuario.id)
         : this.servicio.actualizarUsuario(usuario.id, { estado_cuenta: 'ACTIVA' });
-    peticion.subscribe({
+    peticion.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
         this.aviso = `Cuenta ${usuario.estado_cuenta === 'ACTIVA' ? 'desactivada' : 'reactivada'} correctamente.`;
         this.cargarUsuarios();
@@ -590,17 +675,20 @@ export class AdministracionM22Component implements OnInit {
   verCliente(id: number): void {
     this.error = '';
     this.clienteDetalle = null;
-    this.servicio.obtenerCliente(id).subscribe({
-      next: (detalle) => {
-        if (this.pestanaActual !== 'clientes') return;
-        this.clienteDetalle = detalle;
-        this.guardar('clientes');
-      },
-      error: (error: unknown) => {
-        if (this.pestanaActual !== 'clientes') return;
-        this.error = mensajeError(error, 'No se pudo consultar el detalle del cliente.');
-      },
-    });
+    this.servicio
+      .obtenerCliente(id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (detalle) => {
+          if (this.pestanaActual !== 'clientes') return;
+          this.clienteDetalle = detalle;
+          this.guardar('clientes');
+        },
+        error: (error: unknown) => {
+          if (this.pestanaActual !== 'clientes') return;
+          this.error = mensajeError(error, 'No se pudo consultar el detalle del cliente.');
+        },
+      });
   }
 
   cambiarRecurso(recurso: RecursoCatalogo): void {
@@ -686,7 +774,7 @@ export class AdministracionM22Component implements OnInit {
     const peticion = this.editandoCatalogo
       ? this.servicio.actualizarCatalogo(this.recurso, this.editandoCatalogo, datos)
       : this.servicio.crearCatalogo(this.recurso, datos);
-    peticion.subscribe({
+    peticion.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
         this.aviso = 'Elemento de catálogo guardado.';
         this.nuevoCatalogo();
@@ -702,18 +790,22 @@ export class AdministracionM22Component implements OnInit {
     const nombre = String(elemento['nombre'] ?? ' este elemento');
     if (!confirm(`¿Desactivar o eliminar "${nombre}"? Flask validará si ya se usó; un código que generó SKU solo puede desactivarse.`)) return;
     this.error = '';
-    this.servicio.eliminarCatalogo(this.recurso, elemento.id).subscribe({
-      next: () => {
-        this.aviso = 'Elemento desactivado o eliminado según sus relaciones.';
-        this.cargarCatalogo();
-      },
-      error: (error: unknown) => {
-        this.error = mensajeError(error, 'No se pudo desactivar el elemento.');
-      },
-    });
+    this.servicio
+      .eliminarCatalogo(this.recurso, elemento.id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.aviso = 'Elemento desactivado o eliminado según sus relaciones.';
+          this.cargarCatalogo();
+        },
+        error: (error: unknown) => {
+          this.error = mensajeError(error, 'No se pudo desactivar el elemento.');
+        },
+      });
   }
 
   guardarConfiguracion(): void {
+    if (this.guardandoConfiguracion) return;
     const cambios: Record<string, string | number> = {};
     for (const parametro of this.configuracion) {
       const original = this.configuracionOriginal.find((p) => p.clave === parametro.clave);
@@ -724,15 +816,32 @@ export class AdministracionM22Component implements OnInit {
       return;
     }
     this.error = '';
-    this.servicio.actualizarConfiguracion(cambios).subscribe({
-      next: () => {
-        this.aviso = 'Configuración actualizada y auditada.';
-        this.cargarConfiguracion();
-      },
-      error: (error: unknown) => {
-        this.error = mensajeError(error, 'No se pudo actualizar la configuración.');
-      },
-    });
+    this.aviso = '';
+    this.guardandoConfiguracion = true;
+    const suscripcion = new Subscription();
+    this.guardandoSuscripcion = suscripcion;
+    suscripcion.add(
+      this.servicio
+        .actualizarConfiguracion(cambios)
+        .pipe(
+          timeout(TIEMPO_ESPERA_GUARDADO),
+          finalize(() => {
+            if (this.guardandoSuscripcion === suscripcion) this.guardandoSuscripcion = null;
+            this.guardandoConfiguracion = false;
+          }),
+        )
+        .subscribe({
+          next: () => {
+            this.configuracionOriginal = this.configuracion.map((p) => ({ ...p }));
+            this.aviso = 'Configuración actualizada y auditada.';
+            this.cargarConfiguracion();
+          },
+          error: (error: unknown) => {
+            this.error = this.mensajePeticion(error, 'No se pudo actualizar la configuración.');
+            delete this.estados['configuracion'];
+          },
+        }),
+    );
   }
 
   valorElemento(elemento: ElementoCatalogo, campo: string): string {

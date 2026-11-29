@@ -3,11 +3,11 @@
 
   <div class="cabecera">
     <div>
-      <p class="eyebrow">M19 · Logística</p>
+      <p class="eyebrow">Entregas · Logística</p>
       <h1 class="titulo">Por asignar</h1>
       <p class="subtitulo">
-        Pedidos LISTO_ENVIO recibidos de M18. Ordena por CP para agrupar rutas, elige repartidor y
-        fecha programada; la guía se genera al confirmar la salida.
+        Pedidos LISTO_ENVIO recibidos de Preparación. Ordena por CP para agrupar rutas, elige
+        repartidor y fecha programada; la guía se genera al confirmar la salida.
       </p>
     </div>
     <div class="cabecera__acciones">
@@ -75,7 +75,7 @@
     @if (servicio.porAsignar().length === 0) {
       <div class="estado" role="status">
         <strong>No hay pedidos por asignar.</strong>
-        <p>Los pedidos aparecen aquí cuando M18 termina el empaque y pasan a LISTO_ENVIO.</p>
+        <p>Los pedidos aparecen aquí cuando Preparación termina el empaque y pasan a LISTO_ENVIO.</p>
       </div>
     } @else if (filtrados().length === 0) {
       <div class="estado" role="status">
@@ -140,8 +140,9 @@
     }
 
     <p class="nota">
-      Asignar crea la entrega en memoria con folio EN-AAAA-NNNNNN. La baja SALIDA_ENVIO en M12, el
-      paso a EN_REPARTO en M09 y la publicación de la guía en M06 requieren Flask.
+      Asignar crea la entrega en memoria con folio EN-AAAA-NNNNNN. La baja SALIDA_ENVIO en
+      Inventario de producto terminado, el paso a EN_REPARTO en Pedidos y la publicación de la guía
+      en Mis pedidos requieren Flask.
     </p>
   </div>
 

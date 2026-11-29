@@ -3,10 +3,10 @@
 
   <div class="cabecera">
     <div>
-      <p class="eyebrow">Bloque 5 · Producción y merma · M15</p>
+      <p class="eyebrow">Bloque 5 · Producción y merma</p>
       <h1 class="titulo">Lotes de material</h1>
       <p class="subtitulo">
-        Cada recepción de M14 crea un lote con folio, proveedor, fecha, medidas y costo real. El
+        Cada recepción de Compras crea un lote con folio, proveedor, fecha, medidas y costo real. El
         consumo se descuenta por PEPS: primero el lote más antiguo con disponible.
       </p>
     </div>
@@ -74,7 +74,7 @@
     } @else if (filtrados().length === 0) {
       <div class="estado" role="status">
         <strong>No hay lotes con estos filtros.</strong>
-        <p>Registra una recepción en M14 o cambia el material y el color seleccionados.</p>
+        <p>Registra una recepción en Compras o cambia el material y el color seleccionados.</p>
       </div>
     } @else {
       <div class="tabla-contenedor tabla-contenedor--ancha">
@@ -153,8 +153,8 @@
 
     <p class="nota">
       El físico de existencias es la suma de los disponibles de sus lotes. Los folios, el costo real
-      y las medidas los crea M14 al recibir; M15 solo los consulta. Los movimientos históricos no se
-      editan ni se eliminan.
+      y las medidas los crea Compras al recibir; Inventario de materia prima solo los consulta. Los
+      movimientos históricos no se editan ni se eliminan.
     </p>
   </div>
 </section>

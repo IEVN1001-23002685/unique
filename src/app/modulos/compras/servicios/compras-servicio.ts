@@ -273,7 +273,7 @@ export class ComprasServicio {
           this.proveedores.errorCarga() || this.proveedores.errorDetalle();
         if (falloProveedores) {
           this.errorDetalleInterno.set(
-            `Los pedidos se cargaron, pero faltaron precios o plazos de M13: ${falloProveedores}`,
+            `Los pedidos se cargaron, pero faltaron precios o plazos de Proveedores: ${falloProveedores}`,
           );
         }
       }),
@@ -345,7 +345,7 @@ export class ComprasServicio {
     );
     if (idsMaterial.some((id) => id === 0)) {
       return throwError(
-        () => new Error('Hay líneas sin correspondencia en el inventario de materiales (M15).'),
+        () => new Error('Hay líneas sin correspondencia en el inventario de materia prima.'),
       );
     }
     const cuerpo = {
@@ -492,7 +492,7 @@ export class ComprasServicio {
     const idsMaterial = lineas.map((linea) => this.inventarioMaterialId(linea.materialId, null));
     if (idsMaterial.some((id) => id === 0)) {
       return throwError(
-        () => new Error('Hay materiales sin correspondencia en el inventario (M15).'),
+        () => new Error('Hay materiales sin correspondencia en el inventario de materia prima.'),
       );
     }
     return this.api
@@ -528,7 +528,7 @@ export class ComprasServicio {
     );
     if (idsMaterial.some((id) => id === 0)) {
       return throwError(
-        () => new Error('Hay materiales sin correspondencia en el inventario (M15).'),
+        () => new Error('Hay materiales sin correspondencia en el inventario de materia prima.'),
       );
     }
     const cuerpo = {

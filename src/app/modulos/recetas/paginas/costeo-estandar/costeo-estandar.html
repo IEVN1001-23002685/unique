@@ -3,12 +3,12 @@
 
   <div class="cabecera">
     <div>
-      <p class="eyebrow">M11 · Costeo estándar</p>
+      <p class="eyebrow">Recetas y costos · Costeo estándar</p>
       <h1 class="titulo">Costeo y precio sugerido</h1>
       <p class="subtitulo">
         Matriz por producto y talla con receta VIGENTE. El precio sugerido aplica el margen objetivo
         del {{ margenObjetivo }} % sobre el costo estándar con IVA incluido; el precio vigente se
-        lee de M10 y solo sirve para calcular el margen real.
+        lee de Productos y solo sirve para calcular el margen real.
       </p>
     </div>
     <a routerLink="/admin/recetas" class="boton boton--secundario">Volver a la biblioteca</a>
@@ -137,7 +137,8 @@
     @if (servicio.puedeVerCostos()) {
       <p class="nota">
         Flask calcula el empaque con las reglas POR_PRENDA y suma el hilo de bordado cuando el diseño
-        está DIGITALIZADO; los diseños PENDIENTE consumen 0 m. El PEPS del lote real se aplica en M16.
+        está DIGITALIZADO; los diseños PENDIENTE consumen 0 m. El PEPS del lote real se aplica en
+        Producción.
       </p>
     }
   </div>
@@ -146,8 +147,8 @@
     <div class="tarjeta bloque resumen-bloque">
     <h2 class="seccion__titulo">Sugerencia de precio por producto</h2>
     <p class="ayuda">
-      La talla de mayor costo define el precio sugerido de la prenda (§7.5). M10 decide si actualiza
-      su precio; M11 no escribe sobre el catálogo de productos.
+      La talla de mayor costo define el precio sugerido de la prenda (§7.5). Productos decide si
+      actualiza su precio; Recetas y costos no escribe sobre el catálogo de productos.
     </p>
     <div class="tabla-contenedor">
       <table class="tabla tabla--resumen">
@@ -159,7 +160,7 @@
             <th scope="col">Producto</th>
             <th scope="col">Costo mayor</th>
             <th scope="col">Precio sugerido</th>
-            <th scope="col">Precio vigente M10</th>
+            <th scope="col">Precio vigente de Productos</th>
             <th scope="col">Diferencia</th>
           </tr>
         </thead>

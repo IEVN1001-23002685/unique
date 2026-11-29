@@ -3,7 +3,7 @@
 
   <div class="cabecera">
     <div>
-      <p class="eyebrow">Bloque 4 · Abastecimiento · M14</p>
+      <p class="eyebrow">Bloque 4 · Abastecimiento · Compras</p>
       <h1 class="titulo">Cotizaciones</h1>
       <p class="subtitulo">
         Comparador con una columna por proveedor: precio por presentación, plazo, vigencia y total.
@@ -60,7 +60,7 @@
     } @else if (cotizaciones().length === 0) {
       <div class="estado" role="status">
         <strong>{{ seleccionada()?.folio }} aún no tiene cotizaciones.</strong>
-        <p>Usa «Generar cotizaciones» para consultar precios y plazos del padrón de M13.</p>
+        <p>Usa «Generar cotizaciones» para consultar precios y plazos del padrón de Proveedores.</p>
       </div>
     } @else {
       <div class="tabla-contenedor">
@@ -149,8 +149,8 @@
 
     <p class="nota">
       Compra normal: al menos dos proveedores cuando el material tiene alterno. Compra urgente:
-      orden directa al proveedor principal desde Requisiciones. Cambiar un precio en M13 no altera
-      las órdenes ya emitidas. Precios y plazos se reciben de Flask.
+      orden directa al proveedor principal desde Requisiciones. Cambiar un precio en Proveedores no
+      altera las órdenes ya emitidas. Precios y plazos se reciben de Flask.
     </p>
   </div>
 </section>

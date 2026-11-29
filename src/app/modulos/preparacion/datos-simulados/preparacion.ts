@@ -66,7 +66,7 @@ export function direccionPara(folio: string, cliente: string): DireccionEntrega 
   return (
     DIRECCIONES_SIMULADAS[folio] ?? {
       destinatario: cliente,
-      calle: 'Consultar en la venta (M05)',
+      calle: 'Consultar en Pago',
       colonia: '—',
       cp: '—',
       ciudad: '—',
@@ -144,6 +144,6 @@ export const INCIDENCIAS_SIMULADAS: Incidencia[] = [
     usuario: 'Operativo Ramírez',
     estado: 'RESUELTA',
     resolucion:
-      'Reposición surtida. La merma real en M17 y el movimiento de material quedan pendientes de Flask.',
+      'Reposición surtida. La merma real en Mermas y el movimiento de material quedan pendientes de Flask.',
   },
 ];

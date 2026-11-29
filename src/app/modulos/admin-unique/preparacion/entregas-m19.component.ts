@@ -423,7 +423,7 @@ export class EntregasM19Component implements OnInit {
       .subscribe({
         next: (entrega) => {
           this.seguimiento = [entrega, ...this.seguimiento.filter((e) => e.id !== entrega.id)];
-          this.aviso = `Entrega ${entrega.folio} asignada. Esa guía es la que verá el cliente en M06.`;
+          this.aviso = `Entrega ${entrega.folio} asignada. Esa guía es la que verá el cliente en Mis pedidos.`;
           this.cargar();
           this.sincronizarSeguimiento();
         },
@@ -437,7 +437,7 @@ export class EntregasM19Component implements OnInit {
     this.servicio.salida(e.id).subscribe({
       next: (actualizada) => {
         this.reemplazar(actualizada);
-        this.aviso = `Salida de ${actualizada.folio} confirmada: el pedido pasa a EN_REPARTO y Flask descuenta la existencia (M12).`;
+        this.aviso = `Salida de ${actualizada.folio} confirmada: el pedido pasa a EN_REPARTO y Flask descuenta la existencia (Inventario de producto terminado).`;
         this.sincronizarSeguimiento();
       },
       error: (error: unknown) => (this.error = mensajeError(error, 'No se pudo confirmar la salida.')),
@@ -475,7 +475,7 @@ export class EntregasM19Component implements OnInit {
           this.reemplazar(actualizada);
           this.resultado.entrega = null;
           this.aviso = this.resultado.entregado
-            ? 'Entrega registrada como ENTREGADA: se guarda la hora y se abre la ventana de devolución (M07).'
+            ? 'Entrega registrada como ENTREGADA: se guarda la hora y se abre la ventana de devolución (Cambios y devoluciones).'
             : 'Fallo registrado: las prendas se reingresan conservando su reserva y el pedido vuelve a LISTO_ENVIO para un nuevo intento.';
           this.sincronizarSeguimiento();
         },

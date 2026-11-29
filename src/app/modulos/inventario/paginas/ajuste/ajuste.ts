@@ -109,7 +109,7 @@ export class Ajuste {
             ? 'El movimiento ya aparece en el kardex.'
             : 'Flask aceptó el ajuste; el movimiento debe confirmarse en el kardex.';
           const merma = resultado.merma
-            ? ' Solicitud de merma enviada; M17 debe confirmarla.'
+            ? ' Solicitud de merma enviada; Mermas debe confirmarla.'
             : '';
           this.avisos.mostrar('exito', `Ajuste registrado en Flask. ${detalle}${merma}`);
         },

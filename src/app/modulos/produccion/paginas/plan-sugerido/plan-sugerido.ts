@@ -71,7 +71,7 @@ export class PlanSugerido {
           },
         ],
         fechaRequerida: null,
-        notas: `Sugerencia de M16: pendiente no cubierto ${fila.pendienteNoCubierto}, reposición ${fila.cantidadReposicion}.`,
+        notas: `Sugerencia de producción: pendiente no cubierto ${fila.pendienteNoCubierto}, reposición ${fila.cantidadReposicion}.`,
       })
       .subscribe((resultado) => {
         this.avisos.mostrar(resultado.ok ? 'exito' : 'error', resultado.mensaje);

@@ -3,11 +3,11 @@
 
   <div class="cabecera">
     <div>
-      <p class="eyebrow">Bloque 4 · Abastecimiento · M14</p>
+      <p class="eyebrow">Bloque 4 · Abastecimiento · Compras</p>
       <h1 class="titulo">Recepciones</h1>
       <p class="subtitulo">
         El Operativo mide y acepta lo recibido. Solo lo aceptado genera lote con costo real; lo
-        rechazado se envía a merma de material en etapa RECEPCIÓN (M17).
+        rechazado se envía a merma de material en etapa RECEPCIÓN (Mermas).
       </p>
     </div>
     @if (esAdministrador()) {
@@ -272,8 +272,9 @@
       </ul>
 
       <p class="nota">
-        Los lotes con cantidad aceptada están disponibles en M15 y el material rechazado quedó
-        registrado como merma en M17. El contrato no expone un listado de recepciones: este detalle
+        Los lotes con cantidad aceptada están disponibles en Inventario de materia prima y el
+        material rechazado quedó registrado como merma en Mermas. El contrato no expone un listado
+        de recepciones: este detalle
         corresponde al intento registrado en la sesión; reintentar conserva la misma Idempotency-Key.
       </p>
     </section>

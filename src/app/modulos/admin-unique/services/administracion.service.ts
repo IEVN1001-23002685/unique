@@ -96,7 +96,7 @@ export const CAMPOS_CATALOGO: Record<RecursoCatalogo, CampoCatalogo[]> = {
   ],
 };
 
-/** M22: única puerta HTTP de usuarios, clientes, catálogos, configuración y bitácora. */
+/** Única puerta HTTP de usuarios, clientes, catálogos, configuración y bitácora. */
 @Injectable({ providedIn: 'root' })
 export class AdministracionService {
   private readonly api = inject(ApiAdminService);

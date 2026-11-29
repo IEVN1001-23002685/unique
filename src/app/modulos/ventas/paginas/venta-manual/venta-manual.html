@@ -3,11 +3,11 @@
 
   <div class="cabecera">
     <div>
-      <p class="eyebrow">M08 · Asistente de cuatro pasos</p>
+      <p class="eyebrow">Ventas · Asistente de cuatro pasos</p>
       <h1 class="titulo">Venta manual</h1>
       <p class="subtitulo">
-        Registra una venta fuera del carrito. Comparte el contrato de pago simulado con M05; la
-        operación se envía a Flask y no se capturan datos bancarios reales.
+        Registra una venta fuera del carrito. Comparte el contrato de pago simulado del módulo de
+        Pago; la operación se envía a Flask y no se capturan datos bancarios reales.
       </p>
     </div>
   </div>
@@ -119,8 +119,8 @@
       <div class="paso">
         <h2>2. Prendas por SKU</h2>
         <p>
-          El SKU se genera en M10 con formato PRODUCTO-TALLA-COLOR. Las cantidades son unidades
-          enteras.
+          El SKU lo genera el módulo de Productos con formato PRODUCTO-TALLA-COLOR. Las cantidades
+          son unidades enteras.
         </p>
 
         <div formArrayName="lineas">
@@ -370,7 +370,8 @@
         @if (formulario.controls.estadoPago.value === 'PENDIENTE') {
           <p class="aviso" role="status">
             Una venta manual con pago pendiente reserva existencias; pasadas las 2 horas se genera
-            la alerta PAGO_PENDIENTE. Esa reserva y esa alerta requieren M12 y M21.
+            la alerta PAGO_PENDIENTE. Esa reserva depende de Inventario de producto terminado y esa
+            alerta, del Centro de alertas.
           </p>
         }
 

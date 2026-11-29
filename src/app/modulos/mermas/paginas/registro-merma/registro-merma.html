@@ -1,7 +1,7 @@
 <div class="vista">
   <header class="cabecera">
     <div>
-      <p class="eyebrow">M17 · Mermas · Captura manual</p>
+      <p class="eyebrow">Mermas · Captura manual</p>
       <h1 class="titulo">Registro de merma</h1>
       <p class="subtitulo">
         Documenta materiales o prendas que salen del inventario por daño, error de corte o sobrante
@@ -133,7 +133,7 @@
           <h3 class="titulo-section">Variante del producto</h3>
           <div class="form-grid">
             <label class="campo">
-              SKU generado por M10
+              SKU generado por Productos
               <select
                 class="campo__entrada"
                 formControlName="sku"
@@ -195,7 +195,7 @@
           </label>
 
           <label class="campo">
-            Causa (catálogo M22)
+            Causa (catálogo de Administración del sistema)
             <select
               class="campo__entrada"
               formControlName="causaId"
@@ -209,7 +209,8 @@
             </select>
             @if (causas().length === 0) {
               <p class="campo__error">
-                No hay causas disponibles para este origen. Reintenta cargar el catálogo de M22.
+                No hay causas disponibles para este origen. Reintenta cargar el catálogo de
+                Administración del sistema.
               </p>
             } @else if (forma.controls.causaId.touched && forma.controls.causaId.invalid) {
               <p class="campo__error">Selecciona una causa vigente para el origen elegido.</p>
@@ -329,7 +330,7 @@
       <h3 class="titulo-section">Reglas de la captura</h3>
       <ul class="reglas">
         <li>Las prendas se registran en unidades enteras; los materiales, en unidades base.</li>
-        <li>El SKU se elige del catálogo de M10: no se escribe manualmente.</li>
+        <li>El SKU se elige del catálogo de Productos: no se escribe manualmente.</li>
         <li>
           Las llegadas de recepciones, calidad y devoluciones las generan sus módulos, no esta
           captura.
@@ -339,7 +340,7 @@
       <p class="nota">
         Flask descuenta la existencia, genera el movimiento MERMA y evalúa la alerta MERMA_ALTA al
         registrar. El archivo de evidencia solo se referencia por nombre: §9 no define un endpoint
-        de carga de archivos para M17.
+        de carga de archivos para Mermas.
       </p>
     </aside>
   </div>

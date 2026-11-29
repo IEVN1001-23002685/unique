@@ -127,7 +127,7 @@ td{border-bottom:1px solid #eadcea;padding:.5rem;vertical-align:top}
 <p class="marca">tan único como tú · Documento de demostración</p>
 <div class="datos"><span><strong>Repartidor:</strong> ${this.escapar(this.repartidor()?.nombre ?? '—')}</span><span><strong>Fecha:</strong> ${this.escapar(this.fecha())}</span><span><strong>Paradas:</strong> ${paradas.length}</span></div>
 <table><thead><tr><th>#</th><th>Guía / pedido</th><th>Destinatario</th><th>Dirección</th><th>Prendas</th></tr></thead><tbody>${filas}</tbody></table>
-<p class="nota">Las guías EN-AAAA-NNNNNN son de demostración. La impresión real y el descuento de existencia (M12) se generan en Flask.</p>
+<p class="nota">Las guías EN-AAAA-NNNNNN son de demostración. La impresión real y el descuento de existencia (Inventario de producto terminado) se generan en Flask.</p>
 </body></html>`;
 
     ventana.document.write(contenido);

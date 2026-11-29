@@ -1,13 +1,13 @@
 <div class="module-head">
   <div>
-    <span class="eyebrow">MÓDULO 22 · CONTROL Y ADMINISTRACIÓN</span>
+    <span class="eyebrow">CONTROL Y ADMINISTRACIÓN DEL SISTEMA</span>
     <h2>Administración del sistema</h2>
     <p>
       Usuarios, clientes, catálogos, parámetros y bitácora con endpoints reales de la API.
       Solo Administrador.
     </p>
   </div>
-  <button type="button" class="btn-outline" (click)="cargar()">↻ Actualizar</button>
+  <button type="button" class="btn-outline" [disabled]="guardandoConfiguracion" (click)="cargar()">↻ Actualizar</button>
 </div>
 
 <div class="notice error" *ngIf="error">
@@ -20,9 +20,9 @@
   <span>
     <strong>Configuración inicial pendiente en la API.</strong>
     Flask devolvió cero parámetros y solo expone <code>PATCH /configuracion</code> sobre claves
-    existentes. M22 no inventa valores: ejecuta la siembra del backend y vuelve a cargar.
+    existentes. Administración del sistema no inventa valores: ejecuta la siembra del backend y vuelve a cargar.
   </span>
-  <button type="button" class="btn-outline small" (click)="cargar()">Reintentar</button>
+  <button type="button" class="btn-outline small" [disabled]="guardandoConfiguracion" (click)="cargar()">Reintentar</button>
 </div>
 
 <div class="notice warning" *ngIf="catalogoVacio" role="status">
@@ -50,7 +50,13 @@
   />
 </div>
 
-<div class="empty" *ngIf="cargando">Cargando información...</div>
+<div class="empty" *ngIf="cargando" role="status">
+  Cargando {{ etiquetaSeccion(cargandoSeccion) | lowercase }}… consultando la API.
+</div>
+<div class="notice" *ngIf="guardandoConfiguracion" role="status">
+  Guardando los cambios de configuración… no cierres esta ventana.
+</div>
+<div class="notice success" *ngIf="resultadoCarga && !cargando" role="status">{{ resultadoCarga }}</div>
 
 <!-- Usuarios y roles -->
 <div class="panel-card" *ngIf="!cargando && pestana === 'usuarios'">
@@ -70,7 +76,7 @@
         <option value="OPERATIVO">Operativo</option>
         <option value="ADMIN">Administrador</option>
       </select>
-      <small *ngIf="!editandoUsuario">M22 da de alta Operativo o Administrador.</small>
+      <small *ngIf="!editandoUsuario">Administración del sistema da de alta Operativo o Administrador.</small>
     </label>
     <label>
       Contraseña
@@ -114,6 +120,7 @@
         </tr>
       </tbody>
     </table>
+    <div class="empty" *ngIf="!listaUsuarios.length">No hay usuarios para la búsqueda actual.</div>
   </div>
   <div class="toolbar">
     <span class="muted">Página {{ pagina }} de {{ totalPaginas }} · {{ total }} registros</span>
@@ -143,6 +150,7 @@
         </tr>
       </tbody>
     </table>
+    <div class="empty" *ngIf="!listaClientes.length">No hay clientes para la búsqueda actual.</div>
   </div>
   <div class="toolbar">
     <span class="muted">Página {{ pagina }} de {{ totalPaginas }} · {{ total }} registros</span>
@@ -190,8 +198,8 @@
     </div>
     <p class="pendiente">
       Las devoluciones y el saldo de la cuenta simulada no están incluidos en la respuesta de
-      <code>/clientes/{{ '{' }}id{{ '}' }}</code>. Se mostrarán cuando Flask exponga esos campos; M22 no calcula
-      importes propios.
+      <code>/clientes/{{ '{' }}id{{ '}' }}</code>. Se mostrarán cuando Flask exponga esos campos;
+      Administración del sistema no calcula importes propios.
     </p>
   </div>
 </div>
@@ -272,7 +280,14 @@
     </div>
   </section>
   <div class="modal-actions" *ngIf="configuracion.length">
-    <button type="button" class="btn-primary" (click)="guardarConfiguracion()">Guardar cambios</button>
+    <button
+      type="button"
+      class="btn-primary"
+      [disabled]="guardandoConfiguracion"
+      (click)="guardarConfiguracion()"
+    >
+      {{ guardandoConfiguracion ? 'Guardando…' : 'Guardar cambios' }}
+    </button>
   </div>
 </div>
 
@@ -319,7 +334,8 @@
       endpoint de restablecimiento que Flask aún no expone en el contrato verificado.
     </p>
     <p class="pendiente">
-      No se envía una contraseña nueva ni se simula el cambio: M22 no puede ejecutar esta acción sin
+      No se envía una contraseña nueva ni se simula el cambio: Administración del sistema no puede
+      ejecutar esta acción sin
       confirmación del servidor. La interfaz queda lista para conectar el servicio cuando el backend
       defina la ruta y las reglas de vigilancia.
     </p>
@@ -331,5 +347,6 @@
 
 <p class="footnote">
   Los cambios de rol, tarifas, parámetros, precios, recetas, ajustes de inventario y cancelaciones son
-  registrados por Flask en la bitácora. M22 presenta esa auditoría pero no altera su contenido.
+  registrados por Flask en la bitácora. Administración del sistema presenta esa auditoría pero no
+  altera su contenido.
 </p>

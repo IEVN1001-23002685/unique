@@ -5,11 +5,11 @@
 
   <div class="cabecera">
     <div>
-      <p class="eyebrow">M10 · Catálogo maestro</p>
+      <p class="eyebrow">Productos · Catálogo maestro</p>
       <h1 class="titulo">{{ esEdicion ? 'Editar producto' : 'Nuevo producto' }}</h1>
       <p class="subtitulo">
-        Los SKU se generan en Flask al guardar. El precio se recalcula en servidor con las recetas
-        vigentes (M11); el desglose de esta pantalla es sólo una vista previa.
+        Los SKU se generan al guardar. El precio se recalcula en el servidor con las recetas
+        vigentes; el desglose de esta pantalla es sólo una vista previa.
       </p>
     </div>
   </div>
@@ -109,8 +109,8 @@
         <legend class="seccion__titulo">2 · Materiales, costos y precio calculado</legend>
         <p class="nota">
           Flujo guiado: <strong>Materiales + Porcentajes + Bordado → Receta → Precio</strong>. Los
-          costos base y las mermas se leen del catálogo de M15; Flask calcula el precio con la
-          receta vigente de M11.
+          costos base y las mermas se leen del catálogo de Inventario de materia prima; el precio se
+          calcula con la receta vigente.
         </p>
 
         <div class="selector-material">
@@ -351,8 +351,8 @@
           <span>Permite bajo pedido</span>
         </label>
         <p class="ayuda">
-          Los valores son propuesta inicial (5 y 20) y se ajustan en M12; aquí solo se guardan como
-          defaults para las variantes nuevas.
+          Los valores son propuesta inicial (5 y 20) y se ajustan en Inventario de producto
+          terminado; aquí solo se guardan como valores predeterminados para las variantes nuevas.
         </p>
       </fieldset>
 
@@ -465,7 +465,7 @@
             </ul>
             <p class="ayuda">
               Un producto no aparece en la tienda hasta que todas sus tallas tengan receta VIGENTE
-              (M11) y al menos una imagen.
+              y al menos una imagen.
             </p>
           }
           @if (bitacora().length > 0) {

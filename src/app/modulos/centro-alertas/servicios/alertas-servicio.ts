@@ -223,7 +223,7 @@ export class AlertasServicio {
         atendidaPor: null,
         atendidaEn: null,
         ruta: ['/admin', 'pedidos', pedido.folio],
-        origen: 'M12 · Inventario PT',
+        origen: 'Inventario de producto terminado',
         demo: false,
       });
     }
@@ -248,7 +248,7 @@ export class AlertasServicio {
         atendidaPor: null,
         atendidaEn: null,
         ruta: ['/operacion', 'inventario-pt', 'reglas'],
-        origen: 'M12 · Inventario PT',
+        origen: 'Inventario de producto terminado',
         demo: false,
       });
     }
@@ -273,7 +273,7 @@ export class AlertasServicio {
         atendidaPor: null,
         atendidaEn: null,
         ruta: ['/operacion', 'inventario-pt', 'movimientos'],
-        origen: 'M12 · Inventario PT',
+        origen: 'Inventario de producto terminado',
         demo: false,
       });
     }
@@ -298,7 +298,7 @@ export class AlertasServicio {
         atendidaPor: null,
         atendidaEn: null,
         ruta: ['/admin', 'pedidos', pedido.folio],
-        origen: 'M09 · Pedidos',
+        origen: 'Pedidos',
         demo: false,
       });
     }
@@ -320,7 +320,7 @@ export class AlertasServicio {
         atendidaPor: null,
         atendidaEn: null,
         ruta: ['/entregas', 'seguimiento'],
-        origen: 'M19 · Entregas',
+        origen: 'Entregas',
         demo: false,
       });
     }
@@ -348,7 +348,7 @@ export class AlertasServicio {
         atendidaPor: null,
         atendidaEn: null,
         ruta: ['/ventas', venta.folio],
-        origen: 'M08 · Ventas',
+        origen: 'Ventas',
         demo: false,
       });
     }
@@ -377,7 +377,7 @@ export class AlertasServicio {
         atendidaPor: null,
         atendidaEn: null,
         ruta: ['/proveedores', 'evaluacion'],
-        origen: 'M13 · Proveedores',
+        origen: 'Proveedores',
         demo: false,
       });
     }
