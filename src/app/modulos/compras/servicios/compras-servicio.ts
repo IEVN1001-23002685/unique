@@ -1,5 +1,16 @@
 import { Injectable, computed, effect, inject, signal } from '@angular/core';
-import { Observable, catchError, concatMap, forkJoin, from, map, of, tap, throwError } from 'rxjs';
+import {
+  Observable,
+  catchError,
+  concatMap,
+  forkJoin,
+  from,
+  map,
+  of,
+  reduce,
+  tap,
+  throwError,
+} from 'rxjs';
 import { ApiService, ValorParametro } from '../../../core/api/api.service';
 import { mensajeError } from '../../../core/api/errores';
 import { AuthStateService } from '../../../core/auth/auth-state.service';
@@ -19,6 +30,14 @@ import type {
   Requisicion,
   ResultadoRecepcion,
 } from '../modelos/compra';
+
+export interface ResultadoGeneracionCotizaciones {
+  cantidad: number;
+  conAlterno: boolean;
+  suficiente: boolean;
+  proveedoresSinCoberturaCompleta: string[];
+  rechazos?: Array<{ proveedorId: number; mensaje: string }>;
+}
 
 export function redondear4(valor: number): number {
   return Math.round((valor + Number.EPSILON) * 10000) / 10000;
@@ -314,12 +333,120 @@ export class ComprasServicio {
         continue;
       }
       for (const material of proveedor.materiales) {
-        if (material.activo && material.materialId === materialId) {
+        if (
+          material.activo &&
+          material.materialId === materialId &&
+          !this.vigenciaVencida(material.vigenciaHasta)
+        ) {
           opciones.push({ ...material, proveedorId: proveedor.id });
         }
       }
     }
     return opciones;
+  }
+
+  private vigenciaVencida(vigenciaHasta: string | null): boolean {
+    if (!vigenciaHasta) {
+      return false;
+    }
+    return vigenciaHasta < hoyISO();
+  }
+
+  /**
+   * Candidatos que pueden cotizar TODA la requisición. Flask rechaza con
+   * PROVEEDOR_NO_SURTE_MATERIAL cuando falta aunque sea una línea del material.
+   */
+  private proveedoresCotizables(requisicion: Requisicion): Array<{
+    proveedorId: number;
+    plazo: number;
+    lineas: CotizacionLineaApi[];
+  }> {
+    const materialIds = [...new Set(requisicion.lineas.map((linea) => linea.materialId))];
+    const candidatos: Array<{ proveedorId: number; plazo: number; lineas: CotizacionLineaApi[] }> =
+      [];
+    for (const proveedor of this.proveedores.proveedores()) {
+      if (proveedor.estatus === 'INACTIVO') {
+        continue;
+      }
+      const coberturaPorMaterial = new Map<number, MaterialProveedor>();
+      for (const material of proveedor.materiales) {
+        if (
+          material.activo &&
+          !this.vigenciaVencida(material.vigenciaHasta) &&
+          materialIds.includes(material.materialId)
+        ) {
+          coberturaPorMaterial.set(material.materialId, material);
+        }
+      }
+      if (materialIds.some((id) => !coberturaPorMaterial.has(id))) {
+        continue;
+      }
+      let plazo = 7;
+      const lineas: CotizacionLineaApi[] = [];
+      for (const lineaReq of requisicion.lineas) {
+        const opcion = coberturaPorMaterial.get(lineaReq.materialId);
+        if (!opcion) {
+          continue;
+        }
+        const cantidad = Math.max(lineaReq.cantidadCompraSugerida, opcion.minimoCompra);
+        plazo = Math.min(plazo, opcion.plazoDias);
+        lineas.push({
+          id: 0,
+          requisicion_linea_id: lineaReq.id,
+          cantidad_compra: String(redondear4(cantidad)),
+          precio_unitario_compra: String(opcion.precioCompra),
+          subtotal: String(redondear4(cantidad * opcion.precioCompra)),
+        });
+      }
+      if (lineas.length === requisicion.lineas.length) {
+        candidatos.push({ proveedorId: proveedor.id, plazo, lineas });
+      }
+    }
+    return candidatos.sort((a, b) => {
+      const aPrincipal = this.esProveedorPrincipalDeTodos(a.proveedorId, materialIds) ? 1 : 0;
+      const bPrincipal = this.esProveedorPrincipalDeTodos(b.proveedorId, materialIds) ? 1 : 0;
+      return bPrincipal - aPrincipal;
+    });
+  }
+
+  private esProveedorPrincipalDeTodos(proveedorId: number, materialIds: number[]): boolean {
+    return materialIds.every((materialId) =>
+      this.coberturaMaterial(materialId).some(
+        (opcion) => opcion.proveedorId === proveedorId && opcion.esPrincipal,
+      ),
+    );
+  }
+
+  private proveedoresConCoberturaParcial(materialIds: number[]): string[] {
+    return this.proveedores
+      .proveedores()
+      .filter((proveedor) => proveedor.estatus !== 'INACTIVO')
+      .filter((proveedor) => {
+        const cubiertos = materialIds.filter((materialId) =>
+          proveedor.materiales.some(
+            (material) =>
+              material.activo &&
+              !this.vigenciaVencida(material.vigenciaHasta) &&
+              material.materialId === materialId,
+          ),
+        ).length;
+        return cubiertos > 0 && cubiertos < materialIds.length;
+      })
+      .map((proveedor) => proveedor.nombreComercial);
+  }
+
+  private mensajeCotizacionRechazada(error: unknown): string {
+    const detalle = (error as { error?: { detalle?: unknown } })?.error?.detalle;
+    if (Array.isArray(detalle) && detalle.length > 0) {
+      const ids = detalle.filter((valor): valor is number => typeof valor === 'number');
+      if (ids.length > 0) {
+        const nombres = ids
+          .map((id) => this.obtenerMaterial(id)?.nombre ?? `material ${id}`)
+          .join(', ');
+        return `No surte todos los materiales de la requisición: ${nombres}.`;
+      }
+    }
+    return mensajeError(error, 'Flask rechazó la cotización para este proveedor.');
   }
 
   cantidadPresentaciones(materialId: number, faltanteBase: number): number {
@@ -382,74 +509,96 @@ export class ComprasServicio {
     );
   }
 
-  /** El contrato crea una cotización por proveedor; la UI mantiene el comparador. */
-  generarCotizaciones(
-    requisicionId: number,
-  ): Observable<{ cantidad: number; conAlterno: boolean; suficiente: boolean } | null> {
+  /**
+   * Flask exige que el proveedor surta TODOS los materiales de la requisición
+   * (PROVEEDOR_NO_SURTE_MATERIAL). Solo se envían cotizaciones a proveedores con
+   * cobertura completa; los rechazos puntuales se reportan sin tumbar el comparador.
+   */
+  generarCotizaciones(requisicionId: number): Observable<ResultadoGeneracionCotizaciones | null> {
     const requisicion = this.obtenerRequisicion(requisicionId);
     if (!requisicion || requisicion.lineas.length === 0 || requisicion.estado === 'CANCELADA') {
       return of(null);
     }
 
-    const porProveedor = new Map<number, { lineas: CotizacionLineaApi[]; plazo: number }>();
-    let conAlterno = false;
-    for (const lineaReq of requisicion.lineas) {
-      const opciones = this.coberturaMaterial(lineaReq.materialId);
-      conAlterno ||= opciones.length > 1;
-      const seleccionadas = [
-        ...opciones.filter((opcion) => opcion.esPrincipal).slice(0, 1),
-        ...opciones.filter((opcion) => !opcion.esPrincipal).slice(0, 1),
-      ];
-      if (seleccionadas.length === 0) {
-        seleccionadas.push(...opciones.slice(0, 1));
-      }
-      for (const opcion of seleccionadas) {
-        const cantidad = Math.max(lineaReq.cantidadCompraSugerida, opcion.minimoCompra);
-        const actual = porProveedor.get(opcion.proveedorId) ?? { lineas: [], plazo: opcion.plazoDias };
-        actual.lineas.push({
-          id: 0,
-          requisicion_linea_id: lineaReq.id,
-          cantidad_compra: String(redondear4(cantidad)),
-          precio_unitario_compra: String(opcion.precioCompra),
-          subtotal: String(redondear4(cantidad * opcion.precioCompra)),
-        });
-        actual.plazo = Math.min(actual.plazo, opcion.plazoDias);
-        porProveedor.set(opcion.proveedorId, actual);
-      }
-    }
-    if (porProveedor.size === 0) {
-      return of(null);
+    const materialIds = [...new Set(requisicion.lineas.map((linea) => linea.materialId))];
+    const candidatos = this.proveedoresCotizables(requisicion);
+    const conAlterno = materialIds.some((id) => this.coberturaMaterial(id).length > 1);
+    if (candidatos.length === 0) {
+      return of({
+        cantidad: 0,
+        conAlterno,
+        suficiente: false,
+        proveedoresSinCoberturaCompleta: this.proveedoresConCoberturaParcial(materialIds),
+      });
     }
 
-    return from([...porProveedor.entries()]).pipe(
-      concatMap(([proveedorId, valor]) =>
+    return from(candidatos).pipe(
+      concatMap((candidato) =>
         this.api
           .post('/requisiciones/' + requisicionId + '/cotizaciones', {
-            proveedor_id: proveedorId,
-            plazo_dias: valor.plazo,
+            proveedor_id: candidato.proveedorId,
+            plazo_dias: candidato.plazo,
             vigencia_hasta: null,
             notas: 'Cotización comparativa generada desde la requisición.',
-            lineas: valor.lineas.map((linea) => ({
+            lineas: candidato.lineas.map((linea) => ({
               requisicion_linea_id: linea.requisicion_linea_id,
               cantidad_compra: linea.cantidad_compra,
               precio_unitario_compra: linea.precio_unitario_compra,
             })),
           })
           .pipe(
-            // Un proveedor que no surte todos los materiales se omite del comparador.
-            map(() => 1),
+            map(() => ({ ok: true as const, proveedorId: candidato.proveedorId })),
+            catchError((error: unknown) =>
+              of({
+                ok: false as const,
+                proveedorId: candidato.proveedorId,
+                mensaje: this.mensajeCotizacionRechazada(error),
+              }),
+            ),
           ),
       ),
-      concatMap(() => this.recargar()),
-      map(() => {
-        const cantidad = this.cotizaciones().filter(
-          (item) => item.requisicionId === requisicionId,
-        ).length;
-        // El aviso de "alterno" se confirma con lo que Flask realmente guardó.
-        return cantidad > 0
-          ? { cantidad, conAlterno, suficiente: !conAlterno || cantidad >= 2 }
-          : null;
-      }),
+      reduce(
+        (acumulado, resultado) => {
+          if (resultado.ok) {
+            acumulado.creadas += 1;
+          } else {
+            acumulado.rechazos.push({
+              proveedorId: resultado.proveedorId,
+              mensaje: resultado.mensaje,
+            });
+          }
+          return acumulado;
+        },
+        {
+          creadas: 0,
+          rechazos: [] as Array<{ proveedorId: number; mensaje: string }>,
+        },
+      ),
+      concatMap((resultado) =>
+        this.recargar().pipe(
+          map(() => {
+            const cantidad = this.cotizaciones().filter(
+              (item) => item.requisicionId === requisicionId,
+            ).length;
+            if (cantidad === 0) {
+              return {
+                cantidad: 0,
+                conAlterno,
+                suficiente: false,
+                proveedoresSinCoberturaCompleta: this.proveedoresConCoberturaParcial(materialIds),
+                rechazos: resultado.rechazos,
+              } satisfies ResultadoGeneracionCotizaciones;
+            }
+            return {
+              cantidad,
+              conAlterno,
+              suficiente: !conAlterno || cantidad >= 2,
+              proveedoresSinCoberturaCompleta: this.proveedoresConCoberturaParcial(materialIds),
+              rechazos: resultado.rechazos,
+            } satisfies ResultadoGeneracionCotizaciones;
+          }),
+        ),
+      ),
     );
   }
 
@@ -460,21 +609,47 @@ export class ComprasServicio {
     );
   }
 
-  /** Compra urgente: orden directa al proveedor principal y emisión inmediata. */
+  /** Compra urgente: orden directa a un proveedor con cobertura completa de la requisición. */
   emitirOrdenDirecta(requisicionId: number): Observable<OrdenCompra | null> {
     const requisicion = this.obtenerRequisicion(requisicionId);
     if (!requisicion || requisicion.estado === 'CANCELADA') {
       return of(null);
     }
+    const candidatos = this.proveedoresCotizables(requisicion);
+    const candidato = candidatos[0];
+    if (!candidato) {
+      const materialIds = [...new Set(requisicion.lineas.map((linea) => linea.materialId))];
+      const parciales = this.proveedoresConCoberturaParcial(materialIds);
+      return throwError(
+        () =>
+          new Error(
+            parciales.length > 0
+              ? `Ningún proveedor cubre completa la requisición. Cobertura parcial: ${parciales.join(', ')}. Registra proveedores que surtan todos los materiales o emite órdenes separadas cuando Flask lo soporte.`
+              : 'No hay proveedor activo con catálogo vigente que cubra todos los materiales de la requisición.',
+          ),
+      );
+    }
+
     const lineas: LineaOrdenCompra[] = [];
-    let proveedorId = 0;
+    const idsMaterial: number[] = [];
     for (const lineaReq of requisicion.lineas) {
-      const opciones = this.coberturaMaterial(lineaReq.materialId);
-      const opcion = opciones.find((item) => item.esPrincipal) ?? opciones[0];
+      const opcion = this.coberturaMaterial(lineaReq.materialId).find(
+        (item) => item.proveedorId === candidato.proveedorId,
+      );
       if (!opcion) {
-        continue;
+        return throwError(
+          () => new Error('La cobertura del proveedor seleccionado cambió; recarga e intenta de nuevo.'),
+        );
       }
-      proveedorId ||= opcion.proveedorId;
+      const idMaterial = this.inventarioMaterialId(lineaReq.materialId, lineaReq.color);
+      if (idMaterial === 0) {
+        return throwError(
+          () =>
+            new Error(
+              `Hay materiales por color sin correspondencia en M15 (${this.materialNombre(lineaReq.materialId)}${lineaReq.color ? ' · ' + lineaReq.color : ''}).`,
+            ),
+        );
+      }
       const cantidad = Math.max(lineaReq.cantidadCompraSugerida, opcion.minimoCompra);
       lineas.push({
         id: 0,
@@ -485,22 +660,15 @@ export class ComprasServicio {
         subtotal: redondear4(cantidad * opcion.precioCompra),
         cantidadBaseAceptada: 0,
       });
+      idsMaterial.push(idMaterial);
     }
-    if (lineas.length === 0 || proveedorId === 0) {
-      return of(null);
-    }
-    const idsMaterial = lineas.map((linea) => this.inventarioMaterialId(linea.materialId, null));
-    if (idsMaterial.some((id) => id === 0)) {
-      return throwError(
-        () => new Error('Hay materiales sin correspondencia en el inventario (M15).'),
-      );
-    }
+
     return this.api
       .post<OrdenApi>('/ordenes-compra', {
-        proveedor_id: proveedorId,
+        proveedor_id: candidato.proveedorId,
         requisicion_id: requisicion.id,
-        condiciones_pago: this.condicionesProveedor(proveedorId),
-        notas: 'Orden directa al proveedor principal.',
+        condiciones_pago: this.condicionesProveedor(candidato.proveedorId),
+        notas: 'Orden directa al proveedor con cobertura completa de la requisición.',
         lineas: lineas.map((linea, indice) => ({
           inventario_material_id: idsMaterial[indice],
           cantidad_compra: linea.cantidadCompra,
@@ -524,11 +692,17 @@ export class ComprasServicio {
 
   guardarOrden(orden: OrdenCompra): Observable<OrdenCompra | null> {
     const idsMaterial = orden.lineas.map((linea) =>
-      this.inventarioMaterialId(linea.materialId, null),
+      this.inventarioMaterialId(
+        linea.materialId,
+        this.colorDeRequisicion(orden.requisicionId, linea.materialId),
+      ),
     );
     if (idsMaterial.some((id) => id === 0)) {
       return throwError(
-        () => new Error('Hay materiales sin correspondencia en el inventario (M15).'),
+        () =>
+          new Error(
+            'Hay materiales por color sin correspondencia en M15. Revisa el color de la requisición.',
+          ),
       );
     }
     const cuerpo = {
@@ -687,15 +861,28 @@ export class ComprasServicio {
     return id > 0 ? id : null;
   }
 
+  /**
+   * Un material por color no puede resolverse con un color arbitrario: eso cambiaría
+   * el lote, el PEPS y la merma. Solo se acepta un candidato único cuando el material
+   * no tiene variantes de color (NA).
+   */
   private inventarioMaterialId(materialId: number, color: string | null): number {
     const codigo = codigoColor(color);
-    const vistas = this.inventario.vistas();
+    const vistas = this.inventario.vistas().filter((vista) => vista.material.id === materialId);
+    const coincidencia = vistas.find((vista) => vista.color === codigo);
+    if (coincidencia) {
+      return coincidencia.id;
+    }
+    return vistas.length === 1 ? vistas[0].id : 0;
+  }
+
+  private colorDeRequisicion(requisicionId: number | null, materialId: number): string | null {
+    if (requisicionId === null) {
+      return null;
+    }
     return (
-      vistas.find(
-        (vista) => vista.material.id === materialId && vista.color === codigo,
-      )?.id ??
-      vistas.find((vista) => vista.material.id === materialId)?.id ??
-      0
+      this.obtenerRequisicion(requisicionId)?.lineas.find((linea) => linea.materialId === materialId)
+        ?.color ?? null
     );
   }
 

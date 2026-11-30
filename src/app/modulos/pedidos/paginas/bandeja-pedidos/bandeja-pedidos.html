@@ -152,7 +152,9 @@
                 </div>
                 <strong class="tarjeta-pedido__cliente">{{ pedido.cliente }}</strong>
                 <span class="tarjeta-pedido__lineas">
-                  {{ servicio.articulos(pedido) }} artículo(s) · {{ pedido.lineas.length }} SKU
+                  {{ servicio.articulos(pedido) }} artículo(s){{
+                    pedido.lineas.length > 0 ? ' · ' + pedido.lineas.length + ' SKU' : ''
+                  }}
                 </span>
                 <app-semaforo-pedido
                   [tono]="servicio.tono(pedido)"
@@ -192,7 +194,9 @@
                 </td>
                 <td data-etiqueta="Cliente">
                   <span class="celda-principal">{{ pedido.cliente }}</span>
-                  <span class="celda-secundaria">{{ pedido.lineas.length }} SKU</span>
+                  <span class="celda-secundaria">
+                    {{ pedido.lineas.length > 0 ? pedido.lineas.length + ' SKU' : 'Detalle al abrir' }}
+                  </span>
                 </td>
                 <td data-etiqueta="Estado">
                   <app-chip-estado-pedido [estado]="pedido.estado" />

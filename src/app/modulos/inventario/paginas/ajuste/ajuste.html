@@ -32,9 +32,9 @@
       <label class="campo">
         Material y color
         <select class="campo__entrada" formControlName="existenciaId">
-          <option [value]="0">Selecciona una existencia</option>
+          <option [ngValue]="0">Selecciona una existencia</option>
           @for (vista of vistas(); track vista.id) {
-            <option [value]="vista.id">
+            <option [ngValue]="vista.id">
               {{ vista.material.codigo }} · {{ vista.material.nombre }} · {{ vista.color }}
             </option>
           }

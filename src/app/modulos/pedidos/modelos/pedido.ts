@@ -18,6 +18,9 @@ export type EstadoPagoPedido = 'PENDIENTE' | 'PAGADA' | 'REEMBOLSADA_PARCIAL' | 
 
 export type TonoSemaforo = 'verde' | 'ambar' | 'rojo' | 'neutro';
 
+/** Valor publicado por Flask en `/pedidos` (§10 del documento UNIQUE v3.0). */
+export type SemaforoPedidoApi = 'VERDE' | 'AMBAR' | 'ROJO' | null;
+
 /** Copia histórica de una línea: cant_reservada + cant_pendiente = cantidad. */
 export interface LineaPedido {
   sku: string;
@@ -65,6 +68,10 @@ export interface Pedido {
   canceladoPor: string | null;
   preparacionFolio: string | null;
   entregaGuia: string | null;
+  /** Suma de cantidades publicada por Flask; el listado no incluye `lineas`. */
+  articulos: number;
+  /** Semáforo calculado por Flask con los umbrales configurables de M22. */
+  semaforo: SemaforoPedidoApi;
   lineas: LineaPedido[];
   eventos: EventoPedido[];
   notas: NotaPedido[];

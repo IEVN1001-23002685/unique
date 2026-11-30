@@ -100,13 +100,36 @@ export class Cotizaciones {
       .subscribe({
         next: (resultado) => {
           if (!resultado) {
-            this.avisos.mostrar('error', 'No hay proveedores activos que surtan este material.');
+            this.avisos.mostrar(
+              'error',
+              'No fue posible generar cotizaciones para la requisición seleccionada.',
+            );
+            return;
+          }
+          if (resultado.cantidad === 0) {
+            const parciales = resultado.proveedoresSinCoberturaCompleta.length
+              ? ` Proveedores con cobertura parcial: ${resultado.proveedoresSinCoberturaCompleta.join(', ')}. Flask exige que un proveedor surta todos los materiales de la requisición.`
+              : ' Verifica que existan proveedores activos con catálogo vigente para todos los materiales.';
+            const rechazos = resultado.rechazos?.length
+              ? ` ${resultado.rechazos.map((r) => r.mensaje).join(' ')}`
+              : '';
+            this.avisos.mostrar(
+              'error',
+              `No se generaron cotizaciones.${parciales}${rechazos}`,
+            );
+            return;
+          }
+          if (resultado.rechazos?.length) {
+            this.avisos.mostrar(
+              'advertencia',
+              `Se generaron ${resultado.cantidad} cotización(es), pero algunos proveedores fueron rechazados: ${resultado.rechazos.map((r) => r.mensaje).join(' ')}`,
+            );
             return;
           }
           if (!resultado.suficiente) {
             this.avisos.mostrar(
               'advertencia',
-              `Solo se generó ${resultado.cantidad} cotización aunque hay alterno; Flask debe revisar la regla de dos proveedores.`,
+              `Se generó ${resultado.cantidad} cotización. Hay materiales con alterno, pero ningún otro proveedor cubre completa la requisición.`,
             );
           } else {
             this.avisos.mostrar(

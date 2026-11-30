@@ -10,6 +10,7 @@ import type {
   Pedido,
   PendienteProduccion,
   PrioridadPedido,
+  SemaforoPedidoApi,
   TonoSemaforo,
 } from '../modelos/pedido';
 
@@ -70,7 +71,7 @@ interface PedidoResumenApi {
   estado: string;
   estado_desde: string;
   prioridad: string;
-  semaforo: string;
+  semaforo: string | null;
   articulos: number;
   total: string;
   guia: string | null;
@@ -88,6 +89,8 @@ interface PedidoDetalleApi {
   fecha_promesa?: string | null;
   prioridad: string;
   estado_pago: string;
+  semaforo?: string | null;
+  total_articulos?: number;
   cliente?: { nombre?: string; apellidos?: string };
   venta_id?: number;
   guia?: string | null;
@@ -133,6 +136,21 @@ function nombreCliente(cliente: PedidoResumenApi['cliente'] | undefined): string
   return [cliente?.nombre, cliente?.apellidos].filter(Boolean).join(' ').trim() || 'Cliente';
 }
 
+/** Flask publica VERDE/AMBAR/ROJO; la interfaz trabaja con clases en minúsculas. */
+function semaforoDeApi(valor: string | null | undefined): SemaforoPedidoApi {
+  if (valor === 'VERDE' || valor === 'AMBAR' || valor === 'ROJO') {
+    return valor;
+  }
+  return null;
+}
+
+function tonoDeSemaforo(valor: SemaforoPedidoApi): TonoSemaforo | null {
+  if (valor === 'VERDE') return 'verde';
+  if (valor === 'AMBAR') return 'ambar';
+  if (valor === 'ROJO') return 'rojo';
+  return null;
+}
+
 const PRENDA_POR_PREFIJO: Record<string, string> = {
   SD: 'Sudadera',
   PL: 'Playera',
@@ -175,6 +193,8 @@ function deResumenApi(item: PedidoResumenApi): Pedido {
     canceladoPor: null,
     preparacionFolio: null,
     entregaGuia: item.guia,
+    articulos: Math.max(0, item.articulos ?? 0),
+    semaforo: semaforoDeApi(item.semaforo),
     lineas: [],
     eventos: [],
     notas: [],
@@ -208,6 +228,9 @@ function eventosDeApi(eventos: PedidoDetalleApi['eventos']): EventoPedido[] {
 }
 
 function deDetalleApi(item: PedidoDetalleApi): Pedido {
+  const lineas = lineasDeApi(item.articulos);
+  const articulos =
+    item.total_articulos ?? lineas.reduce((suma, linea) => suma + linea.cantidad, 0);
   const base = deResumenApi({
     id: item.id,
     folio: item.folio,
@@ -215,8 +238,8 @@ function deDetalleApi(item: PedidoDetalleApi): Pedido {
     estado: item.estado,
     estado_desde: item.estado_desde,
     prioridad: item.prioridad,
-    semaforo: '',
-    articulos: item.articulos?.length ?? 0,
+    semaforo: item.semaforo ?? null,
+    articulos,
     total: '0',
     guia: item.guia ?? null,
   });
@@ -233,7 +256,7 @@ function deDetalleApi(item: PedidoDetalleApi): Pedido {
     canceladoPor: item.cancelado_por ?? base.canceladoPor,
     preparacionFolio: null,
     entregaGuia: item.entrega?.folio ?? item.guia ?? null,
-    lineas: lineasDeApi(item.articulos),
+    lineas,
     eventos,
     notas: eventos
       .filter((evento) => !evento.visibleCliente)
@@ -332,7 +355,10 @@ export class PedidosServicio {
     );
   }
 
-  /** El resumen no trae motivo ni responsable; se conservan del detalle ya cargado. */
+  /**
+   * El resumen no trae líneas ni venta; se conservan los datos ya cargados por detalle.
+   * `articulos` y `semaforo` vienen del listado Flask y son la fuente de verdad para la bandeja.
+   */
   private fusionarDetalle(item: PedidoResumenApi): Pedido {
     const base = deResumenApi(item);
     const detalle = this.detalles()[item.id];
@@ -342,9 +368,19 @@ export class PedidosServicio {
     return {
       ...base,
       ventaFolio: detalle.ventaFolio || base.ventaFolio,
+      fechaCreacion: detalle.fechaCreacion || base.fechaCreacion,
+      fechaPromesa: detalle.fechaPromesa ?? base.fechaPromesa,
+      estadoPago: detalle.estadoPago ?? base.estadoPago,
       canceladoEn: detalle.canceladoEn ?? base.canceladoEn,
       motivoCancelacion: detalle.motivoCancelacion ?? base.motivoCancelacion,
       canceladoPor: detalle.canceladoPor ?? base.canceladoPor,
+      preparacionFolio: detalle.preparacionFolio ?? base.preparacionFolio,
+      entregaGuia: detalle.entregaGuia ?? base.entregaGuia,
+      articulos: base.articulos > 0 ? base.articulos : detalle.articulos,
+      semaforo: base.semaforo ?? detalle.semaforo,
+      lineas: detalle.lineas.length > 0 ? detalle.lineas : base.lineas,
+      eventos: detalle.eventos.length > 0 ? detalle.eventos : base.eventos,
+      notas: detalle.notas.length > 0 ? detalle.notas : base.notas,
     };
   }
 
@@ -438,6 +474,11 @@ export class PedidosServicio {
     }
     if (pedido.estado === 'ENTREGADO') {
       return 'verde';
+    }
+    // Flask calcula el semáforo con umbrales configurables de M22; se usa como fuente de verdad.
+    const publicado = tonoDeSemaforo(pedido.semaforo);
+    if (publicado) {
+      return publicado;
     }
     const umbral = UMBRALES_ESTADO[pedido.estado];
     if (umbral === undefined) {
@@ -554,6 +595,9 @@ export class PedidosServicio {
   }
 
   articulos(pedido: Pedido): number {
-    return pedido.lineas.reduce((suma, linea) => suma + linea.cantidad, 0);
+    if (pedido.lineas.length > 0) {
+      return pedido.lineas.reduce((suma, linea) => suma + linea.cantidad, 0);
+    }
+    return Math.max(0, pedido.articulos);
   }
 }

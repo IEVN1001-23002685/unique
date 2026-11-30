@@ -86,8 +86,23 @@ export class FormularioProducto {
   private readonly slugElegido = this.ruta.snapshot.queryParamMap.get('prenda');
   private readonly prendaElegida = PRENDAS_OFICIALES.find((prenda) => prenda.slug === this.slugElegido);
   private readonly nombreInicial = this.prendaElegida?.nombre ?? '';
-  private readonly categoriaInicial =
-    this.prendaElegida?.categoriaId ?? 1;
+
+  /**
+   * La prenda oficial trae un id de categoría de referencia, pero Flask es la fuente
+   * de verdad: se resuelve por prefijo de SKU (SD, PL, PN, GO, BO) cuando el catálogo
+   * ya cargó. El id local solo se usa como respaldo antes de la primera carga.
+   */
+  private categoriaIdDePrenda(): number {
+    if (!this.prendaElegida) return 1;
+    return (
+      this.servicio
+        .categorias()
+        .find((categoria) => categoria.prefijo === this.prendaElegida?.codigoBase)?.id ??
+      this.prendaElegida.categoriaId
+    );
+  }
+
+  private readonly categoriaInicial = this.prendaElegida?.categoriaId ?? 1;
 
   protected readonly colores = this.servicio.colores;
   protected readonly tallas = this.servicio.tallas;
@@ -195,7 +210,7 @@ export class FormularioProducto {
   private aplicarDatos(): void {
     const producto = this.idEditar === null ? undefined : this.servicio.obtenerProducto(Number(this.idEditar));
     this.producto.set(producto);
-    const categoriaId = producto?.categoriaId ?? this.categoriaInicial;
+    const categoriaId = producto?.categoriaId ?? this.categoriaIdDePrenda();
 
     const controlesColores = this.forma.controls.colores;
     controlesColores.clear();

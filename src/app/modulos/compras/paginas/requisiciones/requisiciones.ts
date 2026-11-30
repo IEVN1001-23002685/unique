@@ -94,14 +94,29 @@ export class Requisiciones {
           if (!resultado) {
             this.avisos.mostrar(
               'error',
-              `${requisicion.folio} no tiene líneas cotizables con proveedores activos.`,
+              `${requisicion.folio}: no fue posible generar cotizaciones.`,
             );
             return;
           }
-          if (!resultado.suficiente) {
+          if (resultado.cantidad === 0) {
+            const parciales = resultado.proveedoresSinCoberturaCompleta.length
+              ? ` Proveedores con cobertura parcial: ${resultado.proveedoresSinCoberturaCompleta.join(', ')}. Flask exige cobertura completa por proveedor.`
+              : ' Revisa catálogo de proveedores, vigencia y que el material tenga proveedor activo en M13.';
+            const rechazos = resultado.rechazos?.length
+              ? ` ${resultado.rechazos.map((r) => r.mensaje).join(' ')}`
+              : '';
+            this.avisos.mostrar('error', `${requisicion.folio}: sin cotizaciones.${parciales}${rechazos}`);
+            return;
+          }
+          if (resultado.rechazos?.length) {
             this.avisos.mostrar(
               'advertencia',
-              `Solo se generó ${resultado.cantidad} cotización aunque hay alterno; Flask debe confirmar la regla de dos proveedores.`,
+              `${requisicion.folio}: ${resultado.cantidad} cotización(es) generada(s); algunos proveedores fueron rechazados.`,
+            );
+          } else if (!resultado.suficiente) {
+            this.avisos.mostrar(
+              'advertencia',
+              `${requisicion.folio}: se generó ${resultado.cantidad} cotización. No hay otro proveedor con cobertura completa para comparar.`,
             );
           } else {
             this.avisos.mostrar(

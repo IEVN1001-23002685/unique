@@ -133,8 +133,11 @@ export class Recepcion {
         return {
           devolucion_linea_id: valor.devolucionLineaId,
           dictamen: 'MERMA',
-          causa_nombre: valor.causa,
-          descripcion: valor.etapa,
+          // Flask resuelve la causa por nombre (seed: "Defecto de tela", no "DEFECTO_TELA").
+          causa_nombre:
+            CAUSAS_MERMA.find((causa) => causa.valor === valor.causa)?.etiqueta ?? valor.causa,
+          descripcion:
+            ETAPAS_MERMA.find((etapa) => etapa.valor === valor.etapa)?.etiqueta ?? valor.etapa,
         };
       }
       return {

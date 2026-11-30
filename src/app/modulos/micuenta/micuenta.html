@@ -390,7 +390,7 @@
                   }
                 </label>
               </div>
-              <p class="nota">El número y el CVV se validan en el cliente y se descartan; solo se envían últimos 4 dígitos, marca y vencimiento.</p>
+              <p class="nota">Flask valida el número y el CVV en el alta y conserva solo últimos 4 dígitos, marca y vencimiento. El frente no guarda el PAN ni el CVV.</p>
               <div class="acciones">
                 <button type="submit" class="boton boton--primario" [disabled]="guardando()">
                   {{ guardando() ? 'Agregando…' : 'Agregar tarjeta' }}
