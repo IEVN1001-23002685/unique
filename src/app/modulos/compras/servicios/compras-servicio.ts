@@ -646,7 +646,7 @@ export class ComprasServicio {
         return throwError(
           () =>
             new Error(
-              `Hay materiales por color sin correspondencia en M15 (${this.materialNombre(lineaReq.materialId)}${lineaReq.color ? ' · ' + lineaReq.color : ''}).`,
+              `Hay materiales por color sin correspondencia en el inventario de materia prima (${this.obtenerMaterial(lineaReq.materialId)?.nombre ?? 'material ' + lineaReq.materialId}${lineaReq.color ? ' · ' + lineaReq.color : ''}).`,
             ),
         );
       }
@@ -662,10 +662,9 @@ export class ComprasServicio {
       });
       idsMaterial.push(idMaterial);
     }
-    if (lineas.length === 0 || proveedorId === 0) {
+    if (lineas.length === 0 || candidato.proveedorId === 0) {
       return of(null);
     }
-    const idsMaterial = lineas.map((linea) => this.inventarioMaterialId(linea.materialId, null));
     if (idsMaterial.some((id) => id === 0)) {
       return throwError(
         () => new Error('Hay materiales sin correspondencia en el inventario de materia prima.'),
