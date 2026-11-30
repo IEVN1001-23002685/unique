@@ -219,7 +219,7 @@ export class InventarioProductoServicio {
         const falloCatalogo = this.catalogo.errorCarga() || this.catalogo.errorDetalle();
         if (falloCatalogo) {
           this.errorDetalleInterno.set(
-            `El inventario se cargó, pero faltaron catálogos de M10: ${falloCatalogo}`,
+            `El inventario se cargó, pero faltaron catálogos de productos: ${falloCatalogo}`,
           );
         }
       }),

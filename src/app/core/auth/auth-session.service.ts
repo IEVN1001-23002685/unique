@@ -69,7 +69,10 @@ export class AuthSessionService {
       return true;
     }
     try {
-      const respuesta = await fetch(`${this.base}/auth/csrf`, { credentials: 'include' });
+      const respuesta = await fetch(`${this.base}/auth/csrf`, {
+        credentials: 'include',
+        cache: 'no-store',
+      });
       if (!respuesta.ok) {
         throw new Error(`HTTP ${respuesta.status}`);
       }
@@ -81,6 +84,10 @@ export class AuthSessionService {
       this.hayCookieRefresco = false;
     }
     return this.hayCookieRefresco;
+  }
+
+  invalidarCsrf(): void {
+    this.csrfRemoto = null;
   }
 
   cabeceraCsrf(): Record<string, string> {

@@ -25,7 +25,7 @@
       </li>
     </ul>
   </div>
-  <a routerLink="/panel-admin/alertas/bandeja">Ver en M21 →</a>
+  <a routerLink="/panel-admin/alertas/bandeja">Ver en el Centro de alertas →</a>
 </div>
 
 <div class="filters" aria-label="Filtro de periodo">
@@ -126,7 +126,7 @@
     </article>
     <article class="stat-card accent-red">
       <small>VARIANTES BAJO MÍNIMO</small><b>{{ resumen.variantes_bajo_minimo }}</b
-      ><span>Reposición sugerida desde M12</span>
+      ><span>Reposición sugerida desde Inventario de producto terminado</span>
     </article>
   </div>
   <div class="stats-grid">
@@ -141,7 +141,7 @@
     </article>
     <article class="stat-card accent-red">
       <small>ÓRDENES ROJAS</small><b>{{ ordenesRojas }}</b
-      ><span>Alertas críticas activas de M21</span>
+      ><span>Alertas críticas activas del Centro de alertas</span>
     </article>
   </div>
 
@@ -168,7 +168,7 @@
       </div>
       <p class="link-row">
         <a routerLink="/operacion/inventario-pt">Abrir inventario de producto terminado →</a>
-        <a routerLink="/panel-admin/alertas/bandeja">Revisar M21 →</a>
+        <a routerLink="/panel-admin/alertas/bandeja">Revisar el Centro de alertas →</a>
       </p>
       <div class="pendiente">
         El desglose completo verde/ámbar/rojo de PT requiere una vista que Flask aún no incluye en
@@ -419,12 +419,12 @@
     <div class="pendiente">
       <ul class="pending-list">
         <li>Capacidad por SKU («alcanza para N»): requiere la vista <code>v_capacidad_variante</code> que Flask no incluye en este payload.</li>
-        <li>Merma por etapa y por causa, costo perdido y tasa de rechazo definitiva: se consultan en M17; M20 no calcula costes propios.</li>
+        <li>Merma por etapa y por causa, costo perdido y tasa de rechazo definitiva: se consultan en Mermas; Dashboard gerencial no calcula costes propios.</li>
       </ul>
     </div>
     <p class="link-row">
-      <a routerLink="/produccion">Abrir M16 →</a>
-      <a routerLink="/mermas">Abrir mermas M17 →</a>
+      <a routerLink="/produccion">Abrir Producción →</a>
+      <a routerLink="/mermas">Abrir Mermas →</a>
     </p>
   </section>
 </ng-container>
@@ -504,13 +504,13 @@
     <div class="panel-title"><h3>Seguimiento y devoluciones</h3></div>
     <div class="pendiente">
       <ul class="pending-list">
-        <li>Pedidos estancados, éxito en el primer intento y tiempo de entrega: se consultan en M19; el payload de <code>/dashboard/logistica</code> solo trae conteos por estado.</li>
-        <li>Entregas por repartidor y tasa de devolución por motivo y producto: pendientes de agregación de Flask; M20 no calcula devoluciones por su cuenta.</li>
+        <li>Pedidos estancados, éxito en el primer intento y tiempo de entrega: se consultan en Entregas; el payload de <code>/dashboard/logistica</code> solo trae conteos por estado.</li>
+        <li>Entregas por repartidor y tasa de devolución por motivo y producto: pendientes de agregación de Flask; Dashboard gerencial no calcula devoluciones por su cuenta.</li>
       </ul>
     </div>
     <p class="link-row">
-      <a routerLink="/panel-admin/entregas/seguimiento">Abrir seguimiento M19 →</a>
-      <a routerLink="/panel-admin/alertas/bandeja">Ver alertas M21 →</a>
+      <a routerLink="/panel-admin/entregas/seguimiento">Abrir seguimiento de Entregas →</a>
+      <a routerLink="/panel-admin/alertas/bandeja">Ver alertas del Centro de alertas →</a>
     </p>
   </section>
 </ng-container>
@@ -521,5 +521,5 @@
 
 <p class="footnote">
   Los cálculos visibles son presentación de los datos devueltos por Flask. Las fórmulas definitivas,
-  costos y movimientos siguen siendo autoridad de los módulos de origen; M20 solo lee.
+  costos y movimientos siguen siendo autoridad de los módulos de origen; Dashboard gerencial solo lee.
 </p>

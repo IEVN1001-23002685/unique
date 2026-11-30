@@ -20,6 +20,7 @@ interface EnlacePanel {
   icono: string;
   roles: RolUsuario[];
   exacto?: boolean;
+  hijos?: EnlacePanel[];
 }
 
 interface GrupoPanel {
@@ -57,6 +58,7 @@ export class PanelAdminComponent {
 
   protected readonly titulo = signal('Panel administrativo');
   protected readonly menuAbierto = signal(false);
+  protected readonly submenuAbierto = signal<string | null>(null);
 
   /** Visibilidad derivada del rol real devuelto por Flask; no hay selector de perfil. */
   protected readonly rol = computed<RolUsuario | null>(() => this.perfilSesion.rol());
@@ -72,11 +74,20 @@ export class PanelAdminComponent {
     {
       titulo: 'Catálogos',
       enlaces: [
-        { etiqueta: 'Productos', ruta: '/admin/productos', icono: '▤', roles: ADMIN },
-        { etiqueta: 'Categorías', ruta: '/admin/productos/categorias', icono: '◫', roles: ADMIN },
-        { etiqueta: 'Nuevas', ruta: '/admin/productos/nuevas', icono: '✦', roles: ADMIN },
-        { etiqueta: 'Imágenes', ruta: '/admin/productos/imagenes', icono: '▧', roles: ADMIN },
-        { etiqueta: 'Materiales', ruta: '/inventario-mp/catalogo', icono: '◈', roles: ADMIN },
+        {
+          etiqueta: 'Productos',
+          ruta: '/admin/productos',
+          icono: '▤',
+          roles: ADMIN,
+          hijos: [
+            { etiqueta: 'Catálogo maestro', ruta: '/admin/productos', icono: '·', roles: ADMIN, exacto: true },
+            { etiqueta: 'Prendas nuevas', ruta: '/admin/productos/nuevas', icono: '·', roles: ADMIN },
+            { etiqueta: 'Categorías', ruta: '/admin/productos/categorias', icono: '·', roles: ADMIN },
+            { etiqueta: 'Imágenes', ruta: '/admin/productos/imagenes', icono: '·', roles: ADMIN },
+            { etiqueta: 'Nuevo producto', ruta: '/admin/productos/nuevo', icono: '·', roles: ADMIN },
+            { etiqueta: 'Variantes', ruta: '/admin/productos/variantes', icono: '·', roles: ADMIN },
+          ],
+        },
         { etiqueta: 'Recetas y costos', ruta: '/admin/recetas', icono: '◍', roles: ADMIN },
       ],
     },
@@ -90,7 +101,6 @@ export class PanelAdminComponent {
         { etiqueta: 'Mermas', ruta: '/mermas', icono: '⊙', roles: OPERATIVO_Y_ADMIN },
         { etiqueta: 'Preparación', ruta: '/panel-admin/preparacion', icono: '▦', roles: OPERATIVO_Y_ADMIN },
         { etiqueta: 'Entregas', ruta: '/panel-admin/entregas', icono: '➜', roles: OPERATIVO_Y_ADMIN },
-        { etiqueta: 'Recepciones', ruta: '/recepciones', icono: '⇩', roles: OPERATIVO_Y_ADMIN },
         { etiqueta: 'Devoluciones', ruta: '/operacion/devoluciones', icono: '↶', roles: OPERATIVO_Y_ADMIN },
       ],
     },
@@ -98,7 +108,17 @@ export class PanelAdminComponent {
       titulo: 'Gerencia',
       enlaces: [
         { etiqueta: 'Ventas', ruta: '/ventas', icono: '＄', roles: ADMIN },
-        { etiqueta: 'Compras', ruta: '/compras', icono: '＄', roles: ADMIN },
+        {
+          etiqueta: 'Compras',
+          ruta: '/compras',
+          icono: '＄',
+          roles: OPERATIVO_Y_ADMIN,
+          hijos: [
+            { etiqueta: 'Requisiciones', ruta: '/compras', icono: '·', roles: ADMIN, exacto: true },
+            { etiqueta: 'Órdenes de compra', ruta: '/compras/ordenes', icono: '·', roles: ADMIN },
+            { etiqueta: 'Recepciones', ruta: '/recepciones', icono: '·', roles: OPERATIVO_Y_ADMIN },
+          ],
+        },
         { etiqueta: 'Proveedores', ruta: '/proveedores', icono: '◊', roles: ADMIN },
         { etiqueta: 'Dashboard gerencial', ruta: '/panel-admin/dashboard', icono: '▦', roles: OPERATIVO_Y_ADMIN },
         { etiqueta: 'Centro de alertas', ruta: '/panel-admin/alertas', icono: '◉', roles: OPERATIVO_Y_ADMIN },
@@ -113,7 +133,14 @@ export class PanelAdminComponent {
         const rol = this.rol();
         return {
           titulo: grupo.titulo,
-          enlaces: rol ? grupo.enlaces.filter((enlace) => enlace.roles.includes(rol)) : [],
+          enlaces: rol
+            ? grupo.enlaces
+                .filter((enlace) => enlace.roles.includes(rol))
+                .map((enlace) => ({
+                  ...enlace,
+                  hijos: enlace.hijos?.filter((hijo) => hijo.roles.includes(rol)),
+                }))
+            : [],
         };
       })
       .filter((grupo) => grupo.enlaces.length > 0),
@@ -127,7 +154,10 @@ export class PanelAdminComponent {
     this.actualizarTitulo();
     this.router.events
       .pipe(filter((evento) => evento instanceof NavigationEnd), takeUntilDestroyed())
-      .subscribe(() => this.actualizarTitulo());
+      .subscribe((evento) => {
+        this.actualizarTitulo();
+        this.sincronizarSubmenus((evento as NavigationEnd).urlAfterRedirects);
+      });
   }
 
   protected cerrarMenu(): void {
@@ -136,6 +166,22 @@ export class PanelAdminComponent {
 
   protected alternarMenu(): void {
     this.menuAbierto.update((abierto) => !abierto);
+  }
+
+  protected alternarSubmenu(clave: string): void {
+    this.submenuAbierto.update((abierto) => (abierto === clave ? null : clave));
+  }
+
+  private sincronizarSubmenus(url: string): void {
+    const ruta = url.split('?')[0];
+    const hijos = this.grupos.flatMap((grupo) => grupo.enlaces).filter((enlace) => enlace.hijos);
+    const activo = hijos.find(
+      (enlace) =>
+        ruta === enlace.ruta ||
+        ruta.startsWith(`${enlace.ruta}/`) ||
+        enlace.hijos?.some((hijo) => ruta === hijo.ruta || ruta.startsWith(`${hijo.ruta}/`)),
+    );
+    this.submenuAbierto.set(activo?.ruta ?? null);
   }
 
   salir(): void {

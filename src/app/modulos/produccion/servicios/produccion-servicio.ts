@@ -300,7 +300,7 @@ export class ProduccionServicio {
     const requisiciones = listarTodo<RequisicionApi>(this.api, '/requisiciones').pipe(
       catchError((error: unknown) => {
         this.limitacionRequisicionesInterno.set(
-          `No fue posible consultar requisiciones de M14: ${mensajeError(error)}. ` +
+          `No fue posible consultar requisiciones de Compras: ${mensajeError(error)}. ` +
             'La cobertura mostrada es orientativa; Flask decide el semáforo de cada orden.',
         );
         return of([] as RequisicionApi[]);
@@ -566,7 +566,7 @@ export class ProduccionServicio {
           : cobertura === 'ORDEN_COMPRA'
             ? 'Orden de compra vigente'
             : cobertura === 'REQUISICION'
-              ? 'Requisición abierta en M14'
+              ? 'Requisición abierta en Compras'
               : 'Sin cobertura detectada';
 
     const semaforo: TonoSemaforo =

@@ -359,7 +359,7 @@ export class ProductosServicio {
     const faltantes = producto.tallas.filter((talla) => !producto.recetasVigentes.includes(talla));
     if (faltantes.length > 0) {
       razones.push(
-        `Falta receta VIGENTE (M11) para ${faltantes.map((talla) => this.nombreTalla(talla)).join(', ')}.`,
+        `Falta receta VIGENTE para ${faltantes.map((talla) => this.nombreTalla(talla)).join(', ')}.`,
       );
     }
     return razones;
@@ -433,7 +433,7 @@ export class ProductosServicio {
         this.recargar().pipe(
           map(() => ({
             ok: true,
-            mensaje: 'Producto activado. M03 lo publicará con las variantes vigentes.',
+            mensaje: 'Producto activado. La tienda lo publicará con las variantes vigentes.',
           })),
         ),
       ),

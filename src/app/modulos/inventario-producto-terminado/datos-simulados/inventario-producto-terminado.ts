@@ -87,7 +87,7 @@ export function crearMovimientosSimulados(filas: readonly FilaInventario[]): Mov
         motivo: 'Unidades aprobadas en revisión de calidad',
         diasAgo: 40 + (indice % 15),
         hora: 10,
-        usuario: 'Producción M16 (demo)',
+        usuario: 'Producción (demo)',
       });
     }
 
@@ -101,7 +101,7 @@ export function crearMovimientosSimulados(filas: readonly FilaInventario[]): Mov
         motivo: 'Salida para envío de pedido confirmado',
         diasAgo: 2 + paso * 8 + (indice % 5),
         hora: 11 + paso,
-        usuario: 'Entregas M19 (demo)',
+        usuario: 'Entregas (demo)',
       });
     });
 
@@ -115,7 +115,7 @@ export function crearMovimientosSimulados(filas: readonly FilaInventario[]): Mov
         motivo: 'Devolución aprobada tras inspección',
         diasAgo: 1 + (indice % 6),
         hora: 13,
-        usuario: 'Cambios y devoluciones M07 (demo)',
+        usuario: 'Cambios y devoluciones (demo)',
       });
     }
 
@@ -143,7 +143,7 @@ export function crearMovimientosSimulados(filas: readonly FilaInventario[]): Mov
         motivo: 'Reserva al pagar pedido con existencia',
         diasAgo: 1 + (indice % 3),
         hora: 16,
-        usuario: 'Pago M05 (demo)',
+        usuario: 'Pago (demo)',
       });
     }
   });

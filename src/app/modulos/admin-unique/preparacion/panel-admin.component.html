@@ -12,14 +12,56 @@
         <div class="nav-group">
           <div class="side-label">{{ grupo.titulo }}</div>
           @for (enlace of grupo.enlaces; track enlace.ruta) {
-            <a
-              [routerLink]="enlace.ruta"
-              routerLinkActive="active"
-              [routerLinkActiveOptions]="{ exact: !!enlace.exacto }"
-              (click)="cerrarMenu()"
-            >
-              <span aria-hidden="true">{{ enlace.icono }}</span>{{ enlace.etiqueta }}
-            </a>
+            @if (enlace.hijos?.length) {
+              <div class="nav-submenu" [class.nav-submenu--abierto]="submenuAbierto() === enlace.ruta">
+                <div class="nav-submenu__principal">
+                  @if (rol() === 'ADMIN') {
+                    <a
+                      [routerLink]="enlace.ruta"
+                      routerLinkActive="active"
+                      [routerLinkActiveOptions]="{ exact: !!enlace.exacto }"
+                      (click)="cerrarMenu()"
+                    >
+                      <span aria-hidden="true">{{ enlace.icono }}</span>{{ enlace.etiqueta }}
+                    </a>
+                  } @else {
+                    <span class="nav-submenu__etiqueta">
+                      <span aria-hidden="true">{{ enlace.icono }}</span>{{ enlace.etiqueta }}
+                    </span>
+                  }
+                  <button
+                    type="button"
+                    class="nav-submenu__alternar"
+                    [attr.aria-expanded]="submenuAbierto() === enlace.ruta"
+                    [attr.aria-label]="'Mostrar u ocultar las secciones de ' + enlace.etiqueta"
+                    (click)="alternarSubmenu(enlace.ruta)"
+                  >
+                    ⌄
+                  </button>
+                </div>
+                <div class="nav-submenu__lista">
+                  @for (hijo of enlace.hijos; track hijo.ruta) {
+                    <a
+                      [routerLink]="hijo.ruta"
+                      routerLinkActive="active"
+                      [routerLinkActiveOptions]="{ exact: !!hijo.exacto }"
+                      (click)="cerrarMenu()"
+                    >
+                      <span aria-hidden="true">{{ hijo.icono }}</span>{{ hijo.etiqueta }}
+                    </a>
+                  }
+                </div>
+              </div>
+            } @else {
+              <a
+                [routerLink]="enlace.ruta"
+                routerLinkActive="active"
+                [routerLinkActiveOptions]="{ exact: !!enlace.exacto }"
+                (click)="cerrarMenu()"
+              >
+                <span aria-hidden="true">{{ enlace.icono }}</span>{{ enlace.etiqueta }}
+              </a>
+            }
           }
         </div>
       }

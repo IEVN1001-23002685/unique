@@ -44,7 +44,7 @@
 <div class="tarjeta bloque">
   <div class="bloque__titulo">
     <h2>Semáforos de inventario</h2>
-    <span>Lectura de M12 · no se modifican existencias desde M20</span>
+    <span>Lectura de Inventario de producto terminado · no se modifican existencias desde Dashboard gerencial</span>
   </div>
   <div class="tabla-contenedor">
     <table class="tabla tabla--corta">
@@ -77,7 +77,7 @@
         <tr>
           <td data-etiqueta="Semáforo"><app-chip-semaforo tono="INFO" etiqueta="Señales" /></td>
           <td data-etiqueta="Variantes">{{ servicio.semaforosInventario().senales }}</td>
-          <td data-etiqueta="Lectura">Reposiciones pendientes de M16</td>
+          <td data-etiqueta="Lectura">Reposiciones pendientes de Producción</td>
         </tr>
       </tbody>
     </table>
@@ -90,5 +90,5 @@
 
 <p class="nota nota--adv">
   Este tablero solo lee señales locales. Las alertas críticas y sus acciones definitivas
-  corresponderán a M21 y a los módulos dueños de cada dato.
+  corresponderán al Centro de alertas y a los módulos dueños de cada dato.
 </p>

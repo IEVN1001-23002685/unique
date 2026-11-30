@@ -159,7 +159,7 @@
       <p>✓ Papel protector por prenda</p>
       <p>✓ Tarjeta con código QR</p>
       <p>✓ Etiqueta de envío por pedido</p>
-      <small>Al confirmar, Flask consumirá los materiales de empaque_regla (M15); esta vista solo genera la lista.</small>
+      <small>Al confirmar, Flask consumirá los materiales de empaque_regla (Inventario de materia prima); esta vista solo genera la lista.</small>
     </section>
     <section class="subcard" *ngIf="puedeOperar">
       <h4>Acciones de preparación</h4>
@@ -196,8 +196,8 @@
       <button class="btn-outline" (click)="registrarIncidencia()">Registrar incidencia</button>
     </div>
     <p class="muted">
-      Una incidencia de calidad sin reposición devuelve la línea a EN_PRODUCCION (M09/M16) y registra la
-      merma (M17); Flask aplica esa regla, esta vista solo la documenta.
+      Una incidencia de calidad sin reposición devuelve la línea a EN_PRODUCCION en Pedidos y
+      Producción y registra la merma en Mermas; Flask aplica esa regla, esta vista solo la documenta.
     </p>
   </div>
 </div>

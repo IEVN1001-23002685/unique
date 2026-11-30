@@ -16,7 +16,7 @@
   } @else if (proveedor(); as proveedor) {
     <div class="cabecera tarjeta">
       <div>
-        <p class="eyebrow">M13 · Catálogo del proveedor</p>
+        <p class="eyebrow">Proveedores · Catálogo</p>
         <h1 class="titulo">{{ proveedor.nombreComercial }}</h1>
         <p class="subtitulo">{{ proveedor.razonSocial }} · RFC {{ proveedor.rfc ?? 'sin RFC' }}</p>
       </div>
@@ -46,8 +46,17 @@
       <div class="alerta" role="alert">
         <span class="alerta__punto" aria-hidden="true"></span>
         <div>
+<<<<<<< HEAD
+          <strong>Catálogo de materiales no disponible</strong>
+          <p>
+            Inventario de materia prima no devolvió materiales activos. No se pueden evaluar
+            coberturas ni agregar líneas
+            hasta que Flask responda; vuelve a intentar después.
+          </p>
+=======
           <strong>No fue posible consultar el catálogo de M15</strong>
           <p>{{ catalogoError() }}</p>
+>>>>>>> ef505d40bd9b06f614b5c271dffdb381e8ccf20b
           <button type="button" class="boton boton--secundario" (click)="reintentar()">
             Reintentar
           </button>
@@ -75,10 +84,10 @@
     }
 
     <p class="nota">
-      Aquí se asignan materiales de M15 (por ejemplo, Loneta), no productos terminados ni SKU de
-      venta. El precio y el mínimo se expresan por unidad de compra. La unidad la define M15 y Flask
-      la toma del material; no se puede editar aquí. Cambiar un precio no altera las órdenes de
-      compra ya emitidas.
+      Aquí se asignan materiales de Inventario de materia prima (por ejemplo, Loneta), no productos
+      terminados ni SKU de venta. El precio y el mínimo se expresan por unidad de compra. La unidad
+      la define Inventario de materia prima y Flask la toma del material; no se puede editar aquí.
+      Cambiar un precio no altera las órdenes de compra ya emitidas.
     </p>
 
     @if (intentoEnvio() && formulario.invalid) {
@@ -86,7 +95,7 @@
         <strong>Revisa las líneas marcadas.</strong>
         <p>
           Selecciona un material, captura un precio mayor a cero y conserva la unidad de compra
-          que viene de M15.
+          que viene de Inventario de materia prima.
         </p>
       </div>
     }
@@ -147,7 +156,7 @@
                         class="campo__entrada"
                         type="text"
                         formControlName="unidadCompra"
-                        aria-label="Unidad de compra (definida por M15)"
+                        aria-label="Unidad de compra (definida por Inventario de materia prima)"
                         readonly
                       />
                     </td>

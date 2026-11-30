@@ -3,11 +3,11 @@
 
   <div class="cabecera">
     <div>
-      <p class="eyebrow">M12 · Inventario de producto terminado</p>
+      <p class="eyebrow">Inventario de producto terminado</p>
       <h1 class="titulo">Existencias por SKU</h1>
       <p class="subtitulo">
         Unidades por variante, categoría, reserva y cobertura. Todo se cuenta en prendas: las
-        unidades en proceso o en revisión de M16 no aparecen como existencia.
+        unidades en proceso o en revisión de Producción no aparecen como existencia.
       </p>
     </div>
     <div class="cabecera__acciones">
@@ -95,7 +95,8 @@
       <div class="estado" role="status">
         <strong>Aún no hay variantes con stock.</strong>
         <p>
-          Crea variantes en M10 · Productos y variantes para que M12 genere su registro de stock.
+          Crea variantes en Productos para que Inventario de producto terminado genere su registro
+          de stock.
         </p>
       </div>
     } @else if (filtradas().length === 0) {
@@ -164,7 +165,7 @@
     <p class="nota">
       Disponible = existencia − reservado y nunca puede ser negativo. Semáforo: ROJO en 0, ÁMBAR
       entre 1 y el mínimo, VERDE por encima del mínimo. «En producción» son unidades de órdenes
-      abiertas de M16; las unidades en revisión no cuentan aquí. La existencia solo cambia por
+      abiertas de Producción; las unidades en revisión no cuentan aquí. La existencia solo cambia por
       producción aprobada, salida por envío, reingreso aprobado o ajuste/merma; nunca se edita en
       esta tabla.
     </p>

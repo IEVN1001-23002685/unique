@@ -18,11 +18,11 @@
   @if (orden(); as orden) {
     <div class="cabecera">
       <div>
-        <p class="eyebrow">M16 · Detalle de orden de producción</p>
+        <p class="eyebrow">Producción · Detalle de orden de producción</p>
         <h1 class="titulo">{{ orden.folio }}</h1>
         <p class="subtitulo">
-          Líneas en unidades, explosión de materiales y pedidos vinculados. El SKU se copia de M10 y
-          no se edita en producción.
+          Líneas en unidades, explosión de materiales y pedidos vinculados. El SKU se copia de
+          Productos y no se edita en producción.
         </p>
       </div>
       <a routerLink="/produccion" class="boton boton--secundario">Volver al tablero</a>
@@ -184,7 +184,7 @@
               <th scope="col">Unidad</th>
               <th scope="col" class="celda-derecha">Requerido</th>
               <th scope="col" class="celda-derecha">Reservado</th>
-              <th scope="col" class="celda-derecha">Disponible M15</th>
+              <th scope="col" class="celda-derecha">Disponible (materia prima)</th>
               <th scope="col" class="celda-derecha">Faltante</th>
               <th scope="col">Estado</th>
               <th scope="col">Cobertura</th>
@@ -204,7 +204,7 @@
                 <td data-etiqueta="Reservado" class="celda-numero celda-derecha">
                   {{ material.cantidadReservada | number: '1.0-4' : 'es-MX' }}
                 </td>
-                <td data-etiqueta="Disponible M15" class="celda-numero celda-derecha">
+                <td data-etiqueta="Disponible (materia prima)" class="celda-numero celda-derecha">
                   {{ material.disponibleM15 | number: '1.0-4' : 'es-MX' }}
                 </td>
                 <td data-etiqueta="Faltante" class="celda-numero celda-derecha">
@@ -235,7 +235,7 @@
         Disponible se lee del inventario de materia prima. Reservar aparta la cantidad posible por
         material y color; el inicio consume por PEPS con el costo real de cada lote dentro de una
         sola transacción. La cobertura se toma de lo que informa Flask y, si no viene en la
-        respuesta, de las requisiciones abiertas detectadas en M14; es orientativa.
+        respuesta, de las requisiciones abiertas detectadas en Compras; es orientativa.
       </p>
     </div>
 
@@ -263,7 +263,7 @@
       <section class="tarjeta bloque panel-solicitud" aria-live="polite">
         <div class="panel-solicitud__cabecera">
           <div>
-            <p class="eyebrow">Conexión con M14 · Compras</p>
+            <p class="eyebrow">Conexión con Compras</p>
             <h2 class="titulo-section">Solicitud de compra de faltantes</h2>
           </div>
           <button type="button" class="accion" (click)="mostrarCompra.set(false)">Cerrar</button>
@@ -296,7 +296,7 @@
           </button>
           @if (esAdmin()) {
             <a routerLink="/compras/requisiciones/nueva" class="boton boton--secundario">
-              Capturar requisición en M14
+              Capturar requisición en Compras
             </a>
           }
         </div>
@@ -309,8 +309,8 @@
 
     <p class="nota nota--advertencia">
       Aprobar sube las unidades al inventario de producto terminado y las asigna al pedido más
-      antiguo en espera (FIFO), que pasa a CONFIRMADO al quedar completo. La merma se reporta a M17
-      con la etapa indicada.
+      antiguo en espera (FIFO), que pasa a CONFIRMADO al quedar completo. La merma se reporta a
+      Mermas con la etapa indicada.
     </p>
 
     @if (cancelando()) {
@@ -329,7 +329,7 @@
   } @else if (servicio.cargado() && !servicio.errorCarga()) {
     <div class="cabecera">
       <div>
-        <p class="eyebrow">M16 · Producción</p>
+        <p class="eyebrow">Producción</p>
         <h1 class="titulo">Orden no encontrada</h1>
       </div>
     </div>

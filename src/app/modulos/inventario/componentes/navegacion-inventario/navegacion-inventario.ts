@@ -19,7 +19,7 @@ export class NavegacionInventario {
   private readonly auth = inject(AuthStateService);
   private readonly perfilSesion = inject(PerfilSesionServicio);
 
-  /** Catálogo y políticas son de Administrador (§3 y §10); las demás son de operación. */
+  /** Catálogo es de Administrador (§3 y §10); las demás pestañas son de operación. */
   protected readonly esAdministrador = computed(() =>
     this.auth.puede(['ADMIN']),
   );

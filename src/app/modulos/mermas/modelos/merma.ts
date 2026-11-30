@@ -222,11 +222,11 @@ export const ETIQUETAS_ORIGEN: Record<OrigenMerma, string> = {
 
 export const ETIQUETAS_PROCEDENCIA: Record<ProcedenciaMerma, string> = {
   MANUAL: 'Captura manual',
-  M14: 'Recepción · M14',
-  M15: 'Inventario MP · M15',
-  M16: 'Calidad · M16',
-  M07: 'Devolución · M07',
-  M12: 'Inventario PT · M12',
+  M14: 'Recepción de compras',
+  M15: 'Inventario de materia prima',
+  M16: 'Producción (calidad)',
+  M07: 'Cambios y devoluciones',
+  M12: 'Inventario de producto terminado',
   REVERSION: 'Reverso · Admin',
 };
 

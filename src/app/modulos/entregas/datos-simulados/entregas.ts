@@ -110,7 +110,7 @@ export function direccionPara(folio: string, cliente: string): DireccionEntrega 
   return (
     DIRECCIONES_SIMULADAS[folio] ?? {
       destinatario: cliente,
-      calle: 'Consultar en la venta (M05)',
+      calle: 'Consultar en Pago',
       colonia: '—',
       cp: '—',
       ciudad: '—',

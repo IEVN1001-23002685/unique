@@ -3,7 +3,7 @@
 
   <div class="cabecera">
     <div>
-      <p class="eyebrow">M10 · Catálogos</p>
+      <p class="eyebrow">Productos · Catálogos</p>
       <h1 class="titulo">Categorías de producto</h1>
       <p class="subtitulo">
         La categoría define el prefijo del SKU y si la prenda usa tallas. Crea aquí las categorías
@@ -114,8 +114,16 @@
                   </td>
                   <td data-etiqueta="Acciones">
                     <div class="acciones">
-                      <button type="button" class="accion" (click)="editar(categoria)">Editar</button>
-                      <button type="button" class="accion" (click)="alternar(categoria)">
+                      <button type="button" class="accion accion--editar" (click)="editar(categoria)">
+                        Editar
+                      </button>
+                      <button
+                        type="button"
+                        class="accion"
+                        [class.accion--peligro]="categoria.activa"
+                        [class.accion--activar]="!categoria.activa"
+                        (click)="alternar(categoria)"
+                      >
                         {{ categoria.activa ? 'Desactivar' : 'Activar' }}
                       </button>
                     </div>

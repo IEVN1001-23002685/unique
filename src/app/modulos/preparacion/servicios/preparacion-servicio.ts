@@ -171,7 +171,7 @@ export class PreparacionServicio {
     return {
       ok: true,
       folio,
-      mensaje: `Hoja ${folio} creada. El paso a EN_PREPARACION en M09 queda pendiente de Flask.`,
+      mensaje: `Hoja ${folio} creada. El paso a EN_PREPARACION en Pedidos queda pendiente de Flask.`,
     };
   }
 
@@ -280,7 +280,7 @@ export class PreparacionServicio {
     this.cambiarEstado(folioPreparacion, 'EN_EMPAQUE');
     return {
       ok: true,
-      mensaje: 'Lista de empaque generada. El consumo real de materiales requiere Flask (M15).',
+      mensaje: 'Lista de empaque generada. El consumo real de materiales requiere Flask (Inventario de materia prima).',
     };
   }
 
@@ -306,7 +306,7 @@ export class PreparacionServicio {
     return {
       ok: true,
       mensaje:
-        'Pedido marcado LISTO_ENVIO en la demo; aparecería en Entregas → Por asignar (M19) al integrar Flask.',
+        'Pedido marcado LISTO_ENVIO en la demo; aparecería en Entregas → Por asignar al integrar Flask.',
     };
   }
 
@@ -378,9 +378,9 @@ export class PreparacionServicio {
     const sinReposicion = incidencia.tipo === 'CALIDAD' && !conReposicion;
     const estado = sinReposicion ? 'PENDIENTE_PRODUCCION' : 'RESUELTA';
     const mensaje = sinReposicion
-      ? 'Sin otra unidad disponible: la línea queda pendiente y el pedido regresaría a EN_PRODUCCION (M09/M16, pendiente de Flask). La merma real también requiere integración.'
+      ? 'Sin otra unidad disponible: la línea queda pendiente y el pedido regresaría a EN_PRODUCCION (Pedidos y Producción, pendiente de Flask). La merma real también requiere integración.'
       : incidencia.tipo === 'CALIDAD'
-        ? 'Unidad defectuosa enviada a merma (ALMACEN) y repuesta del inventario en la demo. Los movimientos reales requieren Flask (M17/M15).'
+        ? 'Unidad defectuosa enviada a merma (ALMACEN) y repuesta del inventario en la demo. Los movimientos reales requieren Flask (Mermas e Inventario de materia prima).'
         : 'Incidencia resuelta en la demo. No se persistió ningún movimiento.';
 
     this.incidenciasLista.update((actuales) =>

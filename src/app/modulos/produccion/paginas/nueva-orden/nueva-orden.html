@@ -17,7 +17,7 @@
 
   <div class="cabecera">
     <div>
-      <p class="eyebrow">Bloque 5 · Producción y merma · M16</p>
+      <p class="eyebrow">Bloque 5 · Producción y merma</p>
       <h1 class="titulo">Nueva orden de producción</h1>
       <p class="subtitulo">
         Alta manual: una o varias variantes con cantidad en unidades enteras y fecha requerida
@@ -32,7 +32,7 @@
 
     @if (servicio.cargado() && opciones().length === 0 && !servicio.errorCarga()) {
       <p class="nota nota--advertencia">
-        No hay variantes activas disponibles en el catálogo. Reintenta después de cargar M10.
+        No hay variantes activas disponibles en el catálogo. Reintenta después de cargar Productos.
       </p>
     }
 
@@ -55,7 +55,7 @@
           </select>
         </label>
         <label class="campo">
-          SKU (generado por M10)
+          SKU (generado por Productos)
           <input class="campo__entrada" formControlName="sku" readonly aria-readonly="true" />
         </label>
         <label class="campo">
@@ -117,15 +117,16 @@
   <section class="tarjeta bloque vista__resumen" aria-live="polite">
     <div class="panel-solicitud__cabecera">
       <div>
-        <p class="eyebrow">Receta vigente de M11</p>
+        <p class="eyebrow">Receta vigente de Recetas y costos</p>
         <h2 class="titulo-section">Resumen de la solicitud</h2>
       </div>
       <span class="etiqueta etiqueta--neutro">{{ unidadesTotales() }} unidades</span>
     </div>
 
     <p class="nota">
-      Flask copia la receta vigente de M11 al crear la orden y calcula la explosión de materiales en
-      unidad base, incluida la merma estándar. Podrás revisarla en el detalle de la orden. El
+      Flask copia la receta vigente de Recetas y costos al crear la orden y calcula la explosión de
+      materiales en unidad base, incluida la merma estándar. Podrás revisarla en el detalle de la
+      orden. El
       contrato no expone una previsualización de explosión antes de crearla.
     </p>
   </section>

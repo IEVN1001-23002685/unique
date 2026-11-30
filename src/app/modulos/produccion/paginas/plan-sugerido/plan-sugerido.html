@@ -17,12 +17,12 @@
 
   <div class="cabecera">
     <div>
-      <p class="eyebrow">Bloque 5 · Producción y merma · M16</p>
+      <p class="eyebrow">Bloque 5 · Producción y merma</p>
       <h1 class="titulo">Plan sugerido de producción</h1>
       <p class="subtitulo">
-        Demanda de pedidos (M09) y reposición de stock mínimo (M12) convertidas en una sugerencia
-        por SKU. Cantidad sugerida = mayor entre lo pendiente no cubierto y la reposición cuando el
-        disponible está en el mínimo o menos.
+        Demanda de Pedidos y reposición de stock mínimo de Inventario de producto terminado
+        convertidas en una sugerencia por SKU. Cantidad sugerida = mayor entre lo pendiente no
+        cubierto y la reposición cuando el disponible está en el mínimo o menos.
       </p>
     </div>
     <a routerLink="/produccion" class="boton boton--secundario">Volver al tablero</a>
@@ -165,7 +165,8 @@
   </div>
 
   <p class="nota nota--advertencia">
-    Las existencias se leen de M12/M10 y la demanda de M09 como contratos de solo lectura. «Crear
+    Las existencias se leen de Inventario de producto terminado y Productos y la demanda de Pedidos
+    como contratos de solo lectura. «Crear
     orden» envía la sugerencia a Flask; no aparta materiales ni calcula costos desde el navegador.
     Si ya hay una orden abierta del mismo SKU, la demanda debe sumarse a esa orden en Flask y por
     eso la acción queda deshabilitada aquí. Las órdenes automáticas por pedido o stock mínimo las

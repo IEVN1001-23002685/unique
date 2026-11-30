@@ -3,11 +3,11 @@
 
   <div class="cabecera">
     <div>
-      <p class="eyebrow">M18 · Logística</p>
+      <p class="eyebrow">Preparación · Logística</p>
       <h1 class="titulo">Cola de preparación</h1>
       <p class="subtitulo">
         Pedidos CONFIRMADO ordenados por prioridad y fecha prometida. El Operativo surte, verifica y
-        empaca; la entrega se gestiona en M19.
+        empaca; la entrega se gestiona en Entregas.
       </p>
     </div>
     <div class="cabecera__acciones">
@@ -82,7 +82,7 @@
     @if (servicio.cola().length === 0) {
       <div class="estado" role="status">
         <strong>La cola está vacía.</strong>
-        <p>Cuando M09 confirme un pedido con pago aprobado y reserva completa, aparecerá aquí.</p>
+        <p>Cuando Pedidos confirme un pedido con pago aprobado y reserva completa, aparecerá aquí.</p>
       </div>
     } @else if (filtrados().length === 0) {
       <div class="estado" role="status">
@@ -139,8 +139,8 @@
     }
 
     <p class="nota">
-      «Tomar pedido» crea la hoja en memoria. El cambio de estado a EN_PREPARACION en M09 y la
-      notificación al cliente en M06 quedan pendientes de la integración con Flask.
+      «Tomar pedido» crea la hoja en memoria. El cambio de estado a EN_PREPARACION en Pedidos y la
+      notificación al cliente en Mis pedidos quedan pendientes de la integración con Flask.
     </p>
   </div>
 
@@ -176,7 +176,7 @@
   <div class="tarjeta bloque seccion">
     <div class="bloque__titulo">
       <h2>Preparaciones terminadas</h2>
-      <span>Pasan a Entregas → Por asignar (M19)</span>
+      <span>Pasan a Entregas → Por asignar</span>
     </div>
     @if (terminadas().length === 0) {
       <p class="vacio">Aún no hay preparaciones marcadas como listas.</p>

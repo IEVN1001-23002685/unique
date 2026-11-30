@@ -18,7 +18,7 @@
   @if (orden(); as orden) {
     <div class="cabecera">
       <div>
-        <p class="eyebrow">M16 · Revisión de calidad</p>
+        <p class="eyebrow">Producción · Revisión de calidad</p>
         <h1 class="titulo">Dictamen de {{ orden.folio }}</h1>
         <p class="subtitulo">
           Lista de verificación por línea y destino de cada unidad: aprobadas, reproceso o merma.
@@ -167,12 +167,12 @@
     <p class="nota">
       Regla de cierre: aprobadas + reproceso + merma = revisadas, sin exceder lo planeado. Si hay
       reproceso, la orden regresa a EN_PROCESO. Aprobar sube las unidades al inventario de producto
-      terminado y las asigna por antigüedad (FIFO); la merma se reporta a M17.
+      terminado y las asigna por antigüedad (FIFO); la merma se reporta a Mermas.
     </p>
   } @else if (servicio.cargado() && !servicio.errorCarga()) {
     <div class="cabecera">
       <div>
-        <p class="eyebrow">Bloque 5 · Producción y merma · M16</p>
+        <p class="eyebrow">Bloque 5 · Producción y merma</p>
         <h1 class="titulo">Revisión de calidad</h1>
         <p class="subtitulo">
           Órdenes listas para verificar e historial de dictámenes registrados.

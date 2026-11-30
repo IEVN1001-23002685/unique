@@ -293,7 +293,7 @@ export class MermasServicio {
       map((respuesta) => respuesta.map((causa) => this.adaptarCausa(causa))),
       catchError((error: unknown) => {
         this.limitacionAdminInterno.set(
-          `No fue posible consultar el catálogo de causas de M22: ${mensajeError(error)}. ` +
+          `No fue posible consultar el catálogo de causas en Administración del sistema: ${mensajeError(error)}. ` +
             'Se muestran solo las causas observadas en el historial.',
         );
         return of([] as CausaMerma[]);
@@ -304,7 +304,7 @@ export class MermasServicio {
       ? this.api.get<IndicadoresApi>('/mermas/indicadores').pipe(
           catchError((error: unknown) => {
             const aviso =
-              `No fue posible consultar los indicadores de M17: ${mensajeError(error)}. ` +
+              `No fue posible consultar los indicadores de mermas: ${mensajeError(error)}. ` +
               'Las cifras se muestran como no disponibles hasta reintentar.';
             this.limitacionAdminInterno.set(
               this.limitacionAdminInterno()
@@ -656,7 +656,7 @@ export class MermasServicio {
         .filasVariantes()
         .find((item) => item.variante.sku === datos.sku.trim());
       if (!variante) {
-        return of({ ok: false, mensaje: 'Selecciona un SKU válido generado por M10.' });
+        return of({ ok: false, mensaje: 'Selecciona un SKU válido del catálogo de productos.' });
       }
     }
 

@@ -1,7 +1,7 @@
 <div class="vista">
   <header class="cabecera">
     <div>
-      <p class="eyebrow">M17 · Mermas · Analítica</p>
+      <p class="eyebrow">Mermas · Analítica</p>
       <h1 class="titulo">Indicadores de merma</h1>
       <p class="subtitulo">
         Merma de producto y de materiales contra la meta menor al {{ meta() }} %, distribución por
@@ -34,8 +34,8 @@
 
     <p class="nota">
       Cifras calculadas por Flask desde los movimientos de inventario y la vista de mermas. Los
-      denominadores son acumulados: unidades producidas por M16 y material consumido por M15, no un
-      periodo mensual cerrado.
+      denominadores son acumulados: unidades producidas en Producción y material consumido en
+      Inventario de materia prima, no un periodo mensual cerrado.
     </p>
 
     @if (!servicio.cargando() && servicio.cargado() && datos().totalRegistros === 0 && !servicio.errorCarga()) {
@@ -96,8 +96,8 @@
       }
       <p class="nota nota--advertencia">
         La alerta se muestra aquí solo como indicador visual calculado sobre las cifras de Flask.
-        Su persistencia en la tabla <code>alerta</code> y el envío a M21 dependen del servidor: §9 no
-        define un endpoint de M17 para crearla.
+        Su persistencia en la tabla <code>alerta</code> y el envío al Centro de alertas dependen del
+        servidor: §9 no define un endpoint de Mermas para crearla.
       </p>
     } @else {
       <p class="estado" role="status">

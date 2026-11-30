@@ -3,7 +3,7 @@
 
   <div class="cabecera">
     <div>
-      <p class="eyebrow">Bloque 5 · Producción y merma · M15</p>
+      <p class="eyebrow">Bloque 5 · Producción y merma</p>
       <h1 class="titulo">Ajuste y conteo físico</h1>
       <p class="subtitulo">
         Compara la cantidad contada contra la del sistema. El motivo es obligatorio y la diferencia
@@ -76,7 +76,7 @@
       <label class="campo campo--casilla">
         <span class="campo__casilla">
           <input type="checkbox" formControlName="enviarAMerma" [disabled]="diferencia() >= 0" />
-          Mandar la diferencia a merma (M17)
+          Mandar la diferencia a merma (Mermas)
         </span>
         <span class="campo__pista">
           Disponible solo para conteos a la baja. Flask debe registrar la merma con su causa.
@@ -164,7 +164,7 @@
       }
 
       @if (visto.merma; as merma) {
-        <h3>Merma que M17 registraría</h3>
+        <h3>Merma que se registraría en Mermas</h3>
         <p>
           {{ servicio.nombreMaterial(merma.materialId) }} · {{ merma.color }} ·
           {{ merma.cantidadBase }} {{ merma.unidadBase }} · causa: {{ merma.causa }} · etapa
@@ -174,7 +174,7 @@
 
       <p class="nota nota--advertencia">
         Flask aplica PEPS sobre los lotes, conserva el movimiento como solo lectura y registra la
-        merma en M17 cuando se solicita. El historial nunca se edita.
+        merma en Mermas cuando se solicita. El historial nunca se edita.
       </p>
     </section>
   }
@@ -187,7 +187,7 @@
   @if (confirmarMerma()) {
     <app-modal-confirmacion
       titulo="Mandar diferencia a merma"
-      mensaje="La diferencia a la baja saldrá del inventario y Flask la registrará como merma en M17."
+      mensaje="La diferencia a la baja saldrá del inventario y Flask la registrará como merma en Mermas."
       etiquetaConfirmar="Confirmar merma"
       (confirmar)="confirmarEnvioMerma()"
       (cancelar)="confirmarMerma.set(false)"

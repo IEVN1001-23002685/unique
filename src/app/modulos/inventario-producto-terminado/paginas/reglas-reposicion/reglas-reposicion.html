@@ -3,7 +3,7 @@
 
   <div class="cabecera">
     <div>
-      <p class="eyebrow">M12 · Inventario de producto terminado</p>
+      <p class="eyebrow">Inventario de producto terminado</p>
       <h1 class="titulo">Reglas de reposición</h1>
       <p class="subtitulo">
         Stock mínimo y cantidad de reposición por SKU. El valor inicial propuesto en el documento es
@@ -59,7 +59,7 @@
       @if (filasConIndice().length === 0) {
         <div class="estado" role="status">
           <strong>No hay reglas para mostrar.</strong>
-          <p>Crea variantes en M10 para generar su registro de stock en M12.</p>
+          <p>Crea variantes en Productos para generar su registro de stock en Inventario de producto terminado.</p>
         </div>
       } @else {
         <div class="tabla-contenedor">
@@ -135,7 +135,7 @@
     <p class="nota">
       Cada movimiento que deja el disponible en el mínimo o menos genera una señal de reposición con
       origen STOCK_MINIMO por la cantidad indicada; Flask debe crearla o sumarla a la orden abierta
-      en M16 y abrir la alerta. Cambiar el mínimo o la cantidad no crea órdenes por sí mismo.
+      en Producción y abrir la alerta. Cambiar el mínimo o la cantidad no crea órdenes por sí mismo.
     </p>
     <p class="nota nota--adv">
       Permisos del documento: el Administrador edita estas reglas; el Operativo solo consulta. Los
