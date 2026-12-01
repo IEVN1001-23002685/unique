@@ -3,7 +3,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { decimalPositivo } from '../../../../compartido/validadores/validadores-negocio';
-import { mensajeError } from '../../../../core/api/errores';
+import { codigoError, mensajeError } from '../../../../core/api/errores';
 import { AuthStateService } from '../../../../core/auth/auth-state.service';
 import { AvisosServicio } from '../../../../nucleo/servicios/avisos-servicio';
 import { NavegacionCompras } from '../../componentes/navegacion-compras/navegacion-compras';
@@ -33,6 +33,7 @@ export class FormularioRequisicion {
   protected readonly materiales = this.servicio.materiales;
   protected readonly intentoEnvio = signal(false);
   protected readonly noEncontrado = signal(false);
+  protected readonly detalleListo = signal(false);
   protected readonly guardando = signal(false);
   protected readonly errorGuardado = signal('');
 
@@ -68,38 +69,56 @@ export class FormularioRequisicion {
       if (this.formularioInicializado || !this.servicio.cargado()) {
         return;
       }
-      const requisicion = this.servicio.obtenerRequisicion(this.idEditar);
-      if (!requisicion) {
-        this.noEncontrado.set(true);
-        return;
-      }
-      this.formularioInicializado = true;
-      this.formulario.patchValue({
-        origen: requisicion.origen,
-        ordenProduccion: requisicion.ordenProduccion ?? '',
-        prioridad: requisicion.prioridad,
-        solicitadaPor: requisicion.solicitadaPor,
-        notas: requisicion.notas ?? '',
-      });
-      this.formulario.controls.lineas.clear();
-      for (const linea of requisicion.lineas) {
-        this.formulario.controls.lineas.push(this.nuevaLinea(linea));
-      }
+      this.cargarDetalle();
+    });
+  }
 
-      // En edición se conservan origen, material y faltante; solo se ajustan cantidades.
-      this.formulario.controls.origen.disable();
-      for (const control of this.formulario.controls.lineas.controls) {
-        control.controls.materialId.disable();
-        control.controls.cantidadBaseFaltante.disable();
-      }
+  private cargarDetalle(): void {
+    if (this.formularioInicializado) {
+      return;
+    }
+    this.formularioInicializado = true;
+    this.detalleListo.set(false);
+    this.servicio.cargarRequisicion(this.idEditar).subscribe({
+      next: (requisicion) => {
+        this.noEncontrado.set(false);
+        this.formulario.patchValue({
+          origen: requisicion.origen,
+          ordenProduccion: requisicion.ordenProduccion ?? '',
+          prioridad: requisicion.prioridad,
+          solicitadaPor: requisicion.solicitadaPor,
+          notas: requisicion.notas ?? '',
+        });
+        this.formulario.controls.lineas.clear();
+        for (const linea of requisicion.lineas) {
+          this.formulario.controls.lineas.push(this.nuevaLinea(linea));
+        }
+
+        // En edición se conservan origen, material y faltante; solo se ajustan cantidades.
+        this.formulario.controls.origen.disable();
+        for (const control of this.formulario.controls.lineas.controls) {
+          control.controls.materialId.disable();
+          control.controls.cantidadBaseFaltante.disable();
+        }
+        this.detalleListo.set(true);
+      },
+      error: (error: unknown) => {
+        this.formularioInicializado = false;
+        this.detalleListo.set(false);
+        const http = error as { status?: number };
+        if (http.status === 404 || codigoError(error) === 'REQUISICION_NO_ENCONTRADA') {
+          this.noEncontrado.set(true);
+        }
+      },
     });
   }
 
   protected reintentar(): void {
     this.formularioInicializado = false;
     this.noEncontrado.set(false);
+    this.detalleListo.set(false);
     this.errorGuardado.set('');
-    this.servicio.recargar().subscribe();
+    this.servicio.recargar().subscribe(() => this.cargarDetalle());
   }
 
   protected materialDe(indice: number): MaterialCompra | undefined {

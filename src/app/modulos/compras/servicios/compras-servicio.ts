@@ -12,7 +12,7 @@ import {
   throwError,
 } from 'rxjs';
 import { ApiService, ValorParametro } from '../../../core/api/api.service';
-import { mensajeError } from '../../../core/api/errores';
+import { codigoError, mensajeError } from '../../../core/api/errores';
 import { AuthStateService } from '../../../core/auth/auth-state.service';
 import { PerfilSesionServicio } from '../../../nucleo/servicios/perfil-sesion-servicio';
 import { InventarioServicio } from '../../inventario/servicios/inventario-servicio';
@@ -74,7 +74,8 @@ interface RequisicionApi {
   solicitada_por: string | number;
   fecha: string | null;
   notas: string | null;
-  lineas: RequisicionLineaApi[];
+  /** El listado paginado lo omite; el detalle lo incluye. */
+  lineas?: RequisicionLineaApi[];
 }
 
 interface CotizacionLineaApi {
@@ -464,6 +465,38 @@ export class ComprasServicio {
 
   obtenerRequisicion(id: number): Requisicion | undefined {
     return this.requisiciones().find((requisicion) => requisicion.id === id);
+  }
+
+  /**
+   * El listado paginado no incluye líneas. El formulario de edición debe pedir
+   * el detalle para no abrir con un FormArray vacío.
+   */
+  cargarRequisicion(id: number): Observable<Requisicion> {
+    return this.api.get<RequisicionApi>(`/requisiciones/${id}`).pipe(
+      map((fila) => this.adaptarRequisicion(fila)),
+      tap((requisicion) => {
+        this.listaRequisiciones.update((actuales) => {
+          const indice = actuales.findIndex((item) => item.id === requisicion.id);
+          if (indice === -1) {
+            return [...actuales, requisicion];
+          }
+          const copia = [...actuales];
+          copia[indice] = requisicion;
+          return copia;
+        });
+      }),
+      catchError((error: unknown) => {
+        if (codigoError(error) !== 'REQUISICION_NO_ENCONTRADA') {
+          this.errorDetalleInterno.set(
+            mensajeError(
+              error,
+              'No fue posible cargar el detalle de la requisición desde Flask.',
+            ),
+          );
+        }
+        return throwError(() => error);
+      }),
+    );
   }
 
   guardarRequisicion(datos: Requisicion): Observable<Requisicion> {

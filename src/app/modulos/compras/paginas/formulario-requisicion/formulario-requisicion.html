@@ -26,7 +26,7 @@
       <strong>No se encontró la requisición solicitada.</strong>
       <p>Regresa al listado para elegir un folio vigente.</p>
     </div>
-  } @else if (esEdicion && !servicio.cargado()) {
+  } @else if (esEdicion && (!servicio.cargado() || !detalleListo())) {
     <div class="tarjeta bloque estado" role="status">
       <strong>Cargando la requisición desde Flask…</strong>
     </div>
